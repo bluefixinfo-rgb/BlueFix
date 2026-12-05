@@ -435,7 +435,7 @@ footer{border-top:1px solid var(--line); padding:50px 0 30px; background:var(--b
       <div class="service-card">
         <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 8h16"/></svg></div>
         <h3>Backcover</h3>
-        <p>Rückseite gesplittert oder zerkratzt? Neues Backcover für den Original-Look.</p>
+        <p>Rückseite gesplittert oder zerkratzt? Neues Backcover für den Original-Look – wahlweise mit oder ohne Logo.</p>
       </div>
       <div class="service-card">
         <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="4"/><path d="M4 7h3l2-3h6l2 3h3v13H4z"/></svg></div>
@@ -586,7 +586,7 @@ footer{border-top:1px solid var(--line); padding:50px 0 30px; background:var(--b
     <p>Diese AGB gelten für alle Reparaturaufträge, die zwischen BlueFix Handy Reparatur («BlueFix») und der Kundin bzw. dem Kunden abgeschlossen werden. Mit der Auftragserteilung – mündlich, telefonisch oder in Person – akzeptiert die Kundschaft diese Bedingungen.</p>
 
     <h3>2. Auftrag und Durchführung</h3>
-    <p>Reparaturen werden vor Ort in Neunkirch durchgeführt. Vor Beginn der Arbeiten wird der voraussichtliche Preis anhand der aktuellen Preisliste mitgeteilt. Beim Display kann zwischen Budget- und Premium-Ersatzteil gewählt werden. Weicht der tatsächliche Aufwand vom ursprünglich angenommenen ab, wird die Kundschaft vor Fortsetzung der Arbeiten informiert.</p>
+    <p>Reparaturen werden vor Ort in Neunkirch durchgeführt. Vor Beginn der Arbeiten wird der voraussichtliche Preis anhand der aktuellen Preisliste mitgeteilt. Beim Display kann zwischen Budget- und Premium-Ersatzteil gewählt werden, beim Backcover zwischen einer Ausführung mit oder ohne Logo. Weicht der tatsächliche Aufwand vom ursprünglich angenommenen ab, wird die Kundschaft vor Fortsetzung der Arbeiten informiert.</p>
 
     <h3>3. Preise</h3>
     <p>Es gelten die zum Zeitpunkt der Auftragserteilung kommunizierten Preise gemäss aktueller Preisliste. Alle Preise verstehen sich in Schweizer Franken (CHF) inklusive Ersatzteil und Arbeitszeit, sofern nicht anders angegeben. Bei Wasserschäden wird zunächst eine Diagnose durchgeführt; der weitere Reparaturpreis wird danach individuell festgelegt und der Kundschaft vor Ausführung mitgeteilt.</p>
@@ -823,7 +823,9 @@ footer{border-top:1px solid var(--line); padding:50px 0 30px; background:var(--b
     ]
   };
 
-  const state = { step:1, deviceType:null, brand:null, series:null, model:null, repairs:[], quality:null };
+  const state = { step:1, deviceType:null, brand:null, series:null, model:null, repairs:[], quality:null, logo:null };
+  /* Backcover ohne Logo ist immer 25 CHF günstiger als mit Logo (Preis in der Liste = mit Logo). */
+  const OHNE_LOGO_ABZUG = 25;
 
   const STEP_LABELS = ['Gerätetyp','Marke','Serie','Modell','Dienstleistung'];
 
@@ -834,6 +836,7 @@ footer{border-top:1px solid var(--line); padding:50px 0 30px; background:var(--b
     if (step <= 4) { state.model = null; }
     if (step <= 4) { state.repairs = []; }
     if (step <= 6) { state.quality = null; }
+    if (step <= 7) { state.logo = null; }
     state.step = step;
   }
 
@@ -895,7 +898,7 @@ footer{border-top:1px solid var(--line); padding:50px 0 30px; background:var(--b
     const btn = document.createElement('button');
     btn.className = 'config-back';
     btn.textContent = '← Zurück';
-    btn.addEventListener('click', () => { resetFrom(state.step - 1); render(); });
+    btn.addEventListener('click', () => { resetFrom(prevStepOf(state.step)); render(); });
     return btn;
   }
 
@@ -904,10 +907,28 @@ footer{border-top:1px solid var(--line); padding:50px 0 30px; background:var(--b
     if (type === 'display') return (m.prices.display || {})[state.quality];
     if (type === 'kamera_front') return (m.prices.kamera || {}).front;
     if (type === 'kamera_back') return (m.prices.kamera || {}).back;
+    if (type === 'backcover') {
+      const p = m.prices.backcover;
+      if (p === null || p === undefined) return p;
+      return state.logo === 'ohne' ? Math.max(0, p - OHNE_LOGO_ABZUG) : p;
+    }
     return m.prices[type];
   }
   function repairLabel(type){
-    return REPAIR_LABELS[type] + (type === 'display' && state.quality ? ' (' + (state.quality === 'budget' ? 'Budget' : 'Premium') + ')' : '');
+    return REPAIR_LABELS[type]
+      + (type === 'display' && state.quality ? ' (' + (state.quality === 'budget' ? 'Budget' : 'Premium') + ')' : '')
+      + (type === 'backcover' && state.logo ? ' (' + (state.logo === 'ohne' ? 'ohne Logo' : 'mit Logo') + ')' : '');
+  }
+  /* Schritte: 5 Dienstleistung, 6 Display-Qualität, 7 Backcover mit/ohne Logo, 8 Ergebnis. Nicht gewählte Schritte werden übersprungen. */
+  function nextStepAfter(step){
+    if (step <= 5 && state.repairs.includes('display')) return 6;
+    if (step <= 6 && state.repairs.includes('backcover')) return 7;
+    return 8;
+  }
+  function prevStepOf(step){
+    if (step === 8) return state.repairs.includes('backcover') ? 7 : (state.repairs.includes('display') ? 6 : 5);
+    if (step === 7) return state.repairs.includes('display') ? 6 : 5;
+    return step - 1;
   }
 
   function render(){
@@ -1014,9 +1035,9 @@ footer{border-top:1px solid var(--line); padding:50px 0 30px; background:var(--b
       };
       REPAIR_TYPES.forEach(type => {
         if (type === 'backcover' && NO_BACKCOVER.includes(state.model)) return;
-        const pr = type === 'display' ? null : repairPrice(m5, type);
+        const pr = (type === 'display' || type === 'backcover') ? null : repairPrice(m5, type);
         const unavailable = (type === 'kamera_front' || type === 'kamera_back') && (pr === null || pr === undefined);
-        const sub = type === 'display' ? 'Budget oder Premium' : (unavailable ? 'auf Anfrage' : `CHF ${pr}.–`);
+        const sub = type === 'display' ? 'Budget oder Premium' : (type === 'backcover' ? 'Mit oder ohne Logo' : (unavailable ? 'auf Anfrage' : `CHF ${pr}.–`));
         const btn = optionButton(REPAIR_LABELS[type], sub, () => {
           const i = state.repairs.indexOf(type);
           if (i >= 0) state.repairs.splice(i, 1); else state.repairs.push(type);
@@ -1033,7 +1054,7 @@ footer{border-top:1px solid var(--line); padding:50px 0 30px; background:var(--b
       nextWrap.style.cssText = 'display:flex; justify-content:center; margin-top:22px;';
       nextBtn.addEventListener('click', () => {
         if (!state.repairs.length) return;
-        state.step = state.repairs.includes('display') ? 6 : 7;
+        state.step = nextStepAfter(5);
         render();
       });
       updateNext();
@@ -1059,12 +1080,12 @@ footer{border-top:1px solid var(--line); padding:50px 0 30px; background:var(--b
       const grid = document.createElement('div');
       grid.className = 'option-grid';
       const budgetBtn = optionButton(`Budget<span class="amt">CHF ${d.budget ?? '–'}.–</span>`, null, () => {
-        state.quality = 'budget'; state.step = 7; render();
+        state.quality = 'budget'; state.step = nextStepAfter(6); render();
       });
       budgetBtn.classList.add('price-opt');
       grid.appendChild(budgetBtn);
       const premiumBtn = optionButton(`Premium<span class="amt">CHF ${d.premium ?? '–'}.–</span>`, null, () => {
-        state.quality = 'premium'; state.step = 7; render();
+        state.quality = 'premium'; state.step = nextStepAfter(6); render();
       });
       premiumBtn.classList.add('price-opt');
       grid.appendChild(premiumBtn);
@@ -1073,12 +1094,42 @@ footer{border-top:1px solid var(--line); padding:50px 0 30px; background:var(--b
     }
 
     if (state.step === 7) {
+      // Backcover: mit oder ohne Logo wählen
+      root.appendChild(backButton());
+      const title = document.createElement('h3');
+      title.className = 'config-step-title';
+      title.textContent = 'Backcover mit oder ohne Logo?';
+      root.appendChild(title);
+      const note = document.createElement('p');
+      note.className = 'config-empty';
+      note.style.marginBottom = '18px';
+      note.innerHTML = `<strong style="color:var(--white)">Ohne Logo</strong> ist immer CHF ${OHNE_LOGO_ABZUG}.– günstiger als <strong style="color:var(--white)">mit Logo</strong>.`;
+      root.appendChild(note);
+      const mb = findModel(state.model);
+      const base = mb.prices.backcover;
+      const grid = document.createElement('div');
+      grid.className = 'option-grid';
+      const mitBtn = optionButton(`Mit Logo<span class="amt">CHF ${base}.–</span>`, null, () => {
+        state.logo = 'mit'; state.step = 8; render();
+      });
+      mitBtn.classList.add('price-opt');
+      grid.appendChild(mitBtn);
+      const ohneBtn = optionButton(`Ohne Logo<span class="amt">CHF ${Math.max(0, base - OHNE_LOGO_ABZUG)}.–</span>`, null, () => {
+        state.logo = 'ohne'; state.step = 8; render();
+      });
+      ohneBtn.classList.add('price-opt');
+      grid.appendChild(ohneBtn);
+      root.appendChild(grid);
+      return;
+    }
+
+    if (state.step === 8) {
       // Ergebnis
       const resultBack = document.createElement('button');
       resultBack.className = 'config-back';
       resultBack.textContent = '← Zurück';
       resultBack.addEventListener('click', () => {
-        resetFrom(state.repairs.includes('display') ? 6 : 5);
+        resetFrom(prevStepOf(8));
         render();
       });
       root.appendChild(resultBack);
