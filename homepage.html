@@ -719,6 +719,9 @@ footer{border-top:1px solid var(--line); padding:50px 0 30px; background:var(--b
     samsung: [
       { id:"sam-note20", label:"Galaxy Note 20", prices:{ display:{budget:180, premium:205}, akku:72, ladebuchse:64, backcover:70, kamera:{front:75, back:70} } },
       { id:"sam-note20u", label:"Galaxy Note 20 Ultra", prices:{ display:{budget:180, premium:205}, akku:72, ladebuchse:64, backcover:75, kamera:{front:75, back:75} } },
+      { id:"sam-note10p", label:"Galaxy Note 10+", prices:{ display:{budget:null, premium:null}, akku:null, ladebuchse:null, backcover:null, kamera:{front:null, back:null} } },
+      { id:"sam-note10", label:"Galaxy Note 10", prices:{ display:{budget:null, premium:null}, akku:null, ladebuchse:null, backcover:null, kamera:{front:null, back:null} } },
+      { id:"sam-note10lite", label:"Galaxy Note 10 Lite", prices:{ display:{budget:null, premium:null}, akku:null, ladebuchse:null, backcover:null, kamera:{front:null, back:null} } },
       { id:"sam-a05", label:"Galaxy A05", prices:{ display:{budget:null, premium:null}, akku:60, ladebuchse:56, backcover:70, kamera:{front:70, back:60} } },
       { id:"sam-a05s", label:"Galaxy A05s", prices:{ display:{budget:null, premium:null}, akku:60, ladebuchse:56, backcover:70, kamera:{front:65, back:60} } },
       { id:"sam-a06", label:"Galaxy A06", prices:{ display:{budget:null, premium:null}, akku:64, ladebuchse:60, backcover:75, kamera:{front:60, back:65} } },
@@ -748,6 +751,10 @@ footer{border-top:1px solid var(--line); padding:50px 0 30px; background:var(--b
       { id:"sam-a57", label:"Galaxy A57", prices:{ display:{budget:null, premium:null}, akku:72, ladebuchse:66, backcover:85, kamera:{front:70, back:80} } },
       { id:"sam-a72", label:"Galaxy A72", prices:{ display:{budget:null, premium:null}, akku:74, ladebuchse:68, backcover:85, kamera:{front:70, back:80} } },
       { id:"sam-a73", label:"Galaxy A73", prices:{ display:{budget:null, premium:null}, akku:74, ladebuchse:68, backcover:85, kamera:{front:70, back:80} } },
+      { id:"sam-s20", label:"Galaxy S20", prices:{ display:{budget:null, premium:null}, akku:null, ladebuchse:null, backcover:null, kamera:{front:null, back:null} } },
+      { id:"sam-s20plus", label:"Galaxy S20+", prices:{ display:{budget:null, premium:null}, akku:null, ladebuchse:null, backcover:null, kamera:{front:null, back:null} } },
+      { id:"sam-s20u", label:"Galaxy S20 Ultra", prices:{ display:{budget:null, premium:null}, akku:null, ladebuchse:null, backcover:null, kamera:{front:null, back:null} } },
+      { id:"sam-s20fe", label:"Galaxy S20 FE", prices:{ display:{budget:null, premium:null}, akku:null, ladebuchse:null, backcover:null, kamera:{front:null, back:null} } },
       { id:"sam-s21", label:"Galaxy S21", prices:{ display:{budget:110, premium:175}, akku:70, ladebuchse:65, backcover:85, kamera:{front:75, back:85} } },
       { id:"sam-s21plus", label:"Galaxy S21+", prices:{ display:{budget:115, premium:135}, akku:70, ladebuchse:65, backcover:85, kamera:{front:75, back:85} } },
       { id:"sam-s21u", label:"Galaxy S21 Ultra", prices:{ display:{budget:125, premium:175}, akku:72, ladebuchse:67, backcover:85, kamera:{front:75, back:85} } },
@@ -766,6 +773,7 @@ footer{border-top:1px solid var(--line); padding:50px 0 30px; background:var(--b
       { id:"sam-s25", label:"Galaxy S25", prices:{ display:{budget:175, premium:195}, akku:74, ladebuchse:67, backcover:95, kamera:{front:75, back:85} } },
       { id:"sam-s25plus", label:"Galaxy S25+", prices:{ display:{budget:195, premium:215}, akku:74, ladebuchse:67, backcover:95, kamera:{front:75, back:85} } },
       { id:"sam-s25edge", label:"Galaxy S25 Edge", prices:{ display:{budget:175, premium:195}, akku:76, ladebuchse:69, backcover:95, kamera:{front:75, back:85} } },
+      { id:"sam-s25fe", label:"Galaxy S25 FE", prices:{ display:{budget:null, premium:null}, akku:null, ladebuchse:null, backcover:null, kamera:{front:null, back:null} } },
       { id:"sam-s25u", label:"Galaxy S25 Ultra", prices:{ display:{budget:185, premium:205}, akku:78, ladebuchse:70, backcover:100, kamera:{front:75, back:85} } }
     ]
   };
@@ -814,19 +822,27 @@ footer{border-top:1px solid var(--line); padding:50px 0 30px; background:var(--b
       { id:'iphOld', label:'Ältere Modelle', models:['iph-8','iph-8p'] }
     ],
     samsung: [
-      { id:'samS25', label:'Galaxy S25 Series', models:['sam-s25','sam-s25plus','sam-s25edge','sam-s25u'] },
+      { id:'samS25', label:'Galaxy S25 Series', models:['sam-s25','sam-s25plus','sam-s25edge','sam-s25fe','sam-s25u'] },
       { id:'samS24', label:'Galaxy S24 Series', models:['sam-s24','sam-s24plus','sam-s24fe','sam-s24u'] },
       { id:'samS23', label:'Galaxy S23 Series', models:['sam-s23','sam-s23plus','sam-s23fe','sam-s23u'] },
       { id:'samS22', label:'Galaxy S22 Series', models:['sam-s22','sam-s22plus','sam-s22u'] },
       { id:'samS21', label:'Galaxy S21 Series', models:['sam-s21','sam-s21plus','sam-s21u','sam-s21fe'] },
+      { id:'samS20', label:'Galaxy S20 Series', models:['sam-s20','sam-s20plus','sam-s20u','sam-s20fe'] },
       { id:'samA', label:'Galaxy A Series', models:['sam-a05','sam-a05s','sam-a06','sam-a13','sam-a14','sam-a15','sam-a16','sam-a17','sam-a22','sam-a23','sam-a24','sam-a25','sam-a26','sam-a32','sam-a33','sam-a34','sam-a35','sam-a36','sam-a37','sam-a42','sam-a52','sam-a52s','sam-a53','sam-a54','sam-a55','sam-a56','sam-a57','sam-a72','sam-a73'] },
-      { id:'samNote', label:'Note Serie', models:['sam-note20','sam-note20u'] }
+      { id:'samNote', label:'Note Serie', models:['sam-note20u','sam-note20','sam-note10p','sam-note10','sam-note10lite'] }
     ]
   };
 
-  const state = { step:1, deviceType:null, brand:null, series:null, model:null, repairs:[], quality:null, logo:null };
+  const state = { step:1, deviceType:null, brand:null, series:null, model:null, net:null, repairs:[], quality:null, logo:null };
+  /* Samsung-Modelle, die es als 4G- und als 5G-Version gibt: hier muss der Kunde die Version wählen. */
+  const NET_CHOICE_MODELS = ['sam-a06','sam-a13','sam-a14','sam-a15','sam-a16','sam-a17','sam-a22','sam-a23','sam-a32','sam-a52','sam-s20','sam-s20plus','sam-s20u','sam-s20fe','sam-note20','sam-note20u','sam-note10p','sam-note10'];
+  /* Modelle ohne Online-Preise: alles wählbar, Preis "auf Anfrage" */
+  const PRICE_PENDING = ['sam-s20','sam-s20plus','sam-s20u','sam-s20fe','sam-s25fe','sam-note10p','sam-note10','sam-note10lite'];
+  function modelLabel(m){ return m.label + (state.net ? ' ' + (state.net === '5g' ? '5G' : '4G') : ''); }
   /* Backcover ohne Logo ist immer 25 CHF günstiger als mit Logo (Preis in der Liste = mit Logo). */
   const OHNE_LOGO_ABZUG = 25;
+  /* Samsung: ohne Logo ist CHF 20.– günstiger, iPhone CHF 25.– */
+  function logoAbzug(){ return String(state.model || '').startsWith('sam-') ? 20 : OHNE_LOGO_ABZUG; }
 
   const STEP_LABELS = ['Gerätetyp','Marke','Serie','Modell','Dienstleistung'];
 
@@ -834,7 +850,7 @@ footer{border-top:1px solid var(--line); padding:50px 0 30px; background:var(--b
     if (step <= 1) { state.deviceType = null; }
     if (step <= 2) { state.brand = null; }
     if (step <= 3) { state.series = null; }
-    if (step <= 4) { state.model = null; }
+    if (step <= 4) { state.model = null; state.net = null; }
     if (step <= 4) { state.repairs = []; }
     if (step <= 6) { state.quality = null; }
     if (step <= 7) { state.logo = null; }
@@ -856,7 +872,7 @@ footer{border-top:1px solid var(--line); padding:50px 0 30px; background:var(--b
       state.deviceType ? DEVICE_TYPES.find(d => d.id === state.deviceType).label : null,
       state.brand ? BRANDS.smartphone.find(b => b.id === state.brand).label : null,
       state.series ? SERIES[state.brand].find(s => s.id === state.series).label : null,
-      state.model ? findModel(state.model).label : null,
+      state.model ? modelLabel(findModel(state.model)) : null,
       state.repairs.length ? state.repairs.map(r => REPAIR_LABELS[r]).join(' + ') : null
     ];
     STEP_LABELS.forEach((label, i) => {
@@ -911,7 +927,7 @@ footer{border-top:1px solid var(--line); padding:50px 0 30px; background:var(--b
     if (type === 'backcover') {
       const p = m.prices.backcover;
       if (p === null || p === undefined) return p;
-      return state.logo === 'ohne' ? Math.max(0, p - OHNE_LOGO_ABZUG) : p;
+      return state.logo === 'ohne' ? Math.max(0, p - logoAbzug()) : p;
     }
     return m.prices[type];
   }
@@ -1014,6 +1030,28 @@ footer{border-top:1px solid var(--line); padding:50px 0 30px; background:var(--b
       return;
     }
 
+    if (state.step === 5 && NET_CHOICE_MODELS.includes(state.model) && !state.net) {
+      // Samsung: 4G- oder 5G-Version wählen
+      root.appendChild(backButton());
+      const nm = findModel(state.model);
+      const ntitle = document.createElement('h3');
+      ntitle.className = 'config-step-title';
+      ntitle.textContent = 'Hast du das ' + nm.label + ' mit 4G oder 5G?';
+      root.appendChild(ntitle);
+      const nnote = document.createElement('p');
+      nnote.className = 'config-empty';
+      nnote.style.marginBottom = '18px';
+      nnote.textContent = 'Es gibt dieses Modell in zwei Versionen. Die genaue Version findest du in den Einstellungen unter «Über das Telefon».';
+      root.appendChild(nnote);
+      const ngrid = document.createElement('div');
+      ngrid.className = 'option-grid';
+      [['4g','4G-Version'],['5g','5G-Version']].forEach(function(o){
+        ngrid.appendChild(optionButton(o[1], null, () => { state.net = o[0]; render(); }));
+      });
+      root.appendChild(ngrid);
+      return;
+    }
+
     if (state.step === 5) {
       root.appendChild(backButton());
       const title = document.createElement('h3');
@@ -1037,8 +1075,8 @@ footer{border-top:1px solid var(--line); padding:50px 0 30px; background:var(--b
       REPAIR_TYPES.forEach(type => {
         if (type === 'backcover' && NO_BACKCOVER.includes(state.model)) return;
         const pr = (type === 'display' || type === 'backcover') ? null : repairPrice(m5, type);
-        const unavailable = (type === 'kamera_front' || type === 'kamera_back') && (pr === null || pr === undefined);
-        const sub = type === 'display' ? 'Budget oder Premium' : (type === 'backcover' ? 'Mit oder ohne Logo' : (unavailable ? 'auf Anfrage' : `CHF ${pr}.–`));
+        const unavailable = (type === 'kamera_front' || type === 'kamera_back') && (pr === null || pr === undefined) && !PRICE_PENDING.includes(state.model);
+        const sub = type === 'display' ? 'Budget oder Premium' : (type === 'backcover' ? 'Mit oder ohne Logo' : ((unavailable || pr === null || pr === undefined) ? 'auf Anfrage' : `CHF ${pr}.–`));
         const btn = optionButton(REPAIR_LABELS[type], sub, () => {
           const i = state.repairs.indexOf(type);
           if (i >= 0) state.repairs.splice(i, 1); else state.repairs.push(type);
@@ -1080,12 +1118,12 @@ footer{border-top:1px solid var(--line); padding:50px 0 30px; background:var(--b
       const d = m.prices.display || {};
       const grid = document.createElement('div');
       grid.className = 'option-grid';
-      const budgetBtn = optionButton(`Budget<span class="amt">CHF ${d.budget ?? '–'}.–</span>`, null, () => {
+      const budgetBtn = optionButton(`Budget<span class="amt">${d.budget != null ? 'CHF ' + d.budget + '.–' : 'auf Anfrage'}</span>`, null, () => {
         state.quality = 'budget'; state.step = nextStepAfter(6); render();
       });
       budgetBtn.classList.add('price-opt');
       grid.appendChild(budgetBtn);
-      const premiumBtn = optionButton(`Premium<span class="amt">CHF ${d.premium ?? '–'}.–</span>`, null, () => {
+      const premiumBtn = optionButton(`Premium<span class="amt">${d.premium != null ? 'CHF ' + d.premium + '.–' : 'auf Anfrage'}</span>`, null, () => {
         state.quality = 'premium'; state.step = nextStepAfter(6); render();
       });
       premiumBtn.classList.add('price-opt');
@@ -1104,18 +1142,18 @@ footer{border-top:1px solid var(--line); padding:50px 0 30px; background:var(--b
       const note = document.createElement('p');
       note.className = 'config-empty';
       note.style.marginBottom = '18px';
-      note.innerHTML = `<strong style="color:var(--white)">Ohne Logo</strong> ist immer CHF ${OHNE_LOGO_ABZUG}.– günstiger als <strong style="color:var(--white)">mit Logo</strong>.`;
+      note.innerHTML = `<strong style="color:var(--white)">Ohne Logo</strong> ist immer CHF ${logoAbzug()}.– günstiger als <strong style="color:var(--white)">mit Logo</strong>.`;
       root.appendChild(note);
       const mb = findModel(state.model);
       const base = mb.prices.backcover;
       const grid = document.createElement('div');
       grid.className = 'option-grid';
-      const mitBtn = optionButton(`Mit Logo<span class="amt">CHF ${base}.–</span>`, null, () => {
+      const mitBtn = optionButton(`Mit Logo<span class="amt">${base != null ? 'CHF ' + base + '.–' : 'auf Anfrage'}</span>`, null, () => {
         state.logo = 'mit'; state.step = 8; render();
       });
       mitBtn.classList.add('price-opt');
       grid.appendChild(mitBtn);
-      const ohneBtn = optionButton(`Ohne Logo<span class="amt">CHF ${Math.max(0, base - OHNE_LOGO_ABZUG)}.–</span>`, null, () => {
+      const ohneBtn = optionButton(`Ohne Logo<span class="amt">${base != null ? 'CHF ' + Math.max(0, base - logoAbzug()) + '.–' : 'auf Anfrage'}</span>`, null, () => {
         state.logo = 'ohne'; state.step = 8; render();
       });
       ohneBtn.classList.add('price-opt');
@@ -1144,7 +1182,7 @@ footer{border-top:1px solid var(--line); padding:50px 0 30px; background:var(--b
       wrap.className = 'config-result';
       const rmeta = document.createElement('div');
       rmeta.className = 'rmeta';
-      rmeta.textContent = m.label;
+      rmeta.textContent = modelLabel(m);
       wrap.appendChild(rmeta);
       if (items.length > 1) {
         const list = document.createElement('div');
@@ -1191,12 +1229,12 @@ footer{border-top:1px solid var(--line); padding:50px 0 30px; background:var(--b
       actions.appendChild(callBtn);
       const emailBtn = document.createElement('a');
       const names = items.map(it => it.label).join(' + ');
-      const emailSubject = encodeURIComponent(`Anfrage: ${m.label} – ${names}`);
+      const emailSubject = encodeURIComponent(`Anfrage: ${modelLabel(m)} – ${names}`);
       const lines = items.map(it => `- ${it.label}: ${fmt(it)}`).join('\n');
       const totalLine = items.length > 1
         ? `\nGesamtpreis: ${allKnown ? 'CHF ' + total + '.–' : (known.length ? 'ab CHF ' + total + '.– (Rest auf Anfrage)' : 'auf Anfrage')}`
         : '';
-      const emailBody = encodeURIComponent(`Hallo BlueFix\n\nIch interessiere mich für folgende ${items.length > 1 ? 'Reparaturen' : 'Reparatur'}:\n\nModell: ${m.label}\n${lines}${totalLine}\n\nBitte meldet euch bei mir.\n\nDanke!`);
+      const emailBody = encodeURIComponent(`Hallo BlueFix\n\nIch interessiere mich für folgende ${items.length > 1 ? 'Reparaturen' : 'Reparatur'}:\n\nModell: ${modelLabel(m)}\n${lines}${totalLine}\n\nBitte meldet euch bei mir.\n\nDanke!`);
       emailBtn.href = `mailto:bluefix.info@gmail.com?subject=${emailSubject}&body=${emailBody}`;
       emailBtn.className = 'btn btn-primary';
       emailBtn.textContent = 'Jetzt E-Mail schreiben';
