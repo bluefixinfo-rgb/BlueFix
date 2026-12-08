@@ -1,0 +1,30 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>BlueFix – Sponsorbereich</title>
+<style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(900px 500px at 50% -10%,#16336b,#060b14 70%) #060b14;color:#f2f6fd;font:16px/1.5 system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:calc(28px + env(safe-area-inset-top)) 16px 40px}
+header{text-align:center;margin-bottom:22px}.logo{font-size:30px;font-weight:800}.logo span{color:#6aaeff}header p{margin:2px;color:#92a2bf}
+.c{background:#0c1524e6;border:1px solid #1f2e47;border-radius:18px;padding:18px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid .c{margin:0}.wide{grid-column:1/-1}
+.hero{background:linear-gradient(135deg,#2f7bf0,#1b4fa8);border:0}.hero small{color:#dcebff}.hero b{font-size:38px}
+small{color:#92a2bf;font-size:13px}b{display:block;font-size:24px;overflow-wrap:anywhere}
+h2{font-size:18px;margin:0}input,button{width:100%;padding:14px;border-radius:12px;border:1px solid #1f2e47;font:inherit;margin-top:10px}input{background:#111e33;color:#fff}button{background:#2f7bf0;border:0;color:#fff;font-weight:700;cursor:pointer}button:disabled{opacity:.5}.ghost{background:#111e33}#stats{margin-bottom:12px}#msg{margin:10px 0 0;color:#a9d0ff}</style></head>
+<body><main><header><div class="logo">Blue<span>Fix</span></div><p>Sponsorbereich</p></header><div id="stats" aria-live="polite"></div>
+<div class="c" id="login"><h2>Link anfordern</h2><small>Du bekommst deinen persönlichen Link per Mail.</small><input id="mail" type="email" placeholder="Deine E-Mail" autocomplete="email"><button id="go">Link per Mail senden</button><p id="msg"></p></div></main>
+<script>
+const $=id=>document.getElementById(id);
+const api=b=>fetch('https://bluefix-admin-panel.vercel.app/api/sponsor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+$('go').onclick=async()=>{$('go').disabled=true;$('msg').textContent='Wird gesendet …';
+ try{const r=await api({email:$('mail').value});$('msg').textContent=r.ok?'Wenn die Adresse bei uns eingetragen ist, kommt gleich eine Mail. Schau auch im Spam nach.':'Das hat nicht geklappt. Bitte prüfe die Adresse.'}catch(e){$('msg').textContent='Keine Verbindung.'}
+ $('go').disabled=false};
+async function load(){$('login').hidden=false;const t=location.hash.slice(3);if(!location.hash.startsWith('#t='))return;
+ try{const r=await api({token:t});if(!r.ok){$('stats').textContent=r.status===401?'Dieser Link ist abgelaufen oder ungültig. Fordere unten einen neuen an.':'Die Statistik ist gerade nicht erreichbar.';return}
+ const d=(await r.json()).data,chf=n=>'CHF '+n.toFixed(2),el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls||'';if(text!==undefined)e.textContent=text;return e};
+ const grid=el('div','grid'),card=(label,value,cls)=>{const c=el('div','c '+(cls||''));c.append(el('small','',label),el('b','',value));grid.append(c);return c};
+ card('Hallo '+d.name+', deine Provision',chf(d.provision),'wide hero').append(el('small','','inkl. offene Aufträge'));
+ card('Reparaturen',d.anzahl);card('Umsatz',chf(d.umsatz));card('Offen',d.offen);card('Fertig',d.fertig);
+ const code=card('Dein Code · '+d.prozent+'% Rabatt',d.code,'wide'),copy=el('button','','Code kopieren');
+ copy.onclick=async()=>{try{await navigator.clipboard.writeText(d.code);copy.textContent='✓ Kopiert'}catch(e){copy.textContent='Bitte von Hand kopieren'}};code.append(copy);
+ const neu=el('button','ghost','Aktualisieren');neu.onclick=load;
+ $('stats').replaceChildren(grid,neu);$('login').hidden=true;
+ }catch(e){$('stats').textContent='Keine Verbindung.'}}
+addEventListener('hashchange',load);load();
+</script></body></html>
