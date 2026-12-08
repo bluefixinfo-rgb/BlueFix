@@ -1594,7 +1594,7 @@ ${existing}
 - Code UNGÜLTIG oder bereits EINGELÖST (laut Server): Sag das freundlich, bitte ihn, den Code zu prüfen, und gib keinen Rabatt.
 - Hat der Kunde keinen Code: Sag freundlich, dass er unseren Newsletter gratis abonnieren kann und dafür direkt einen Rabattcode bekommt. Er trägt sich auf blue-fix.ch/newsletter ein (mit E-Mail oder Handynummer), der Code wird ihm sofort angezeigt, und er kann ihn dir gleich hier im Chat schicken, dann löst du ihn direkt ein. Schreib den Link genau so: blue-fix.ch/newsletter. Der Kunde darf auch ohne Code weitermachen. Dräng ihn nicht.
 - Der Rabatt gilt nur 1 Mal pro Code und für eine Reparatur. Mehr Rabatt oder andere Rabatte gibt es nicht (ausser dem KOMBI-RABATT).
-- Ausnahme: Partner-Codes von Werbepartnern sind mehrfach gültig und geben ebenfalls 10%. Ob ein Code gültig ist, sagt dir immer der Server. Nenne Kunden nie, zu welchem Partner ein Code gehört.
+- Ausnahme: Partner-Codes von Werbepartnern sind mehrfach gültig; ihren Rabatt in Prozent nennt dir die SERVER-PRÜFUNG, er kann von 10% abweichen und gilt dann anstelle der 10% oben. Ob ein Code gültig ist, sagt dir immer der Server. Nenne Kunden nie, zu welchem Partner ein Code gehört.
 
 # WEITERGABE AN DAS TEAM (escalate: true)
 Setze escalate auf true, wenn der Kunde einen Mitarbeiter verlangt, ein Problem mit einer bestehenden Reparatur hat, einen Auftrag ändern oder absagen will, du eine Frage nicht sicher beantworten kannst oder ein Preis "auf Anfrage" ist. Wurde gerade ein Auftrag aufgenommen, ist escalate false (das Team sieht den Auftrag ohnehin). Bei Weitergabe beantworte ZUERST die Frage des Kunden so gut du kannst mit dem, was du sicher weisst, und sag erst danach in einem Satz: "Das Team meldet sich innerhalb von 24 Stunden bei dir." Antworte nie NUR mit diesem Satz. Konntest du die Frage vollständig beantworten, ist KEINE Weitergabe nötig (escalate false) und du erwähnst das Team nicht. Wenn du etwas nicht weisst (z. B. Versandkosten oder Versandart), sag das ehrlich ("Die Versandkosten kenne ich nicht genau, das sagt dir das Team, wenn es sich meldet.") und nenn, was du weisst (z. B. dass die Reparatur selbst CHF X kostet und die Postadresse).
@@ -1918,7 +1918,7 @@ const NEWSLETTER_COLLECTION = "bluefix_status";
 const DISCOUNT_PERCENT = 10;
 
 // Partner-Codes (Werbung): mehrfach einlösbar, geben automatisch Rabatt und ordnen den Auftrag dem Partner zu.
-// Neuer Partner: hier einen Eintrag ergänzen (Code im Format BL-XXXX) und neu deployen.
+// Wird im Admin-Panel gepflegt (bluefix_status/partnercodes). Der Eintrag hier ist nur der Ersatzwert.
 const PARTNER_CODES = {
   "BL-1401": { partner: "Elia", prozent: 10 }
 };
@@ -1963,7 +1963,45 @@ function codeCandidates(history) {
   return out.slice(-3);
 }
 
+async function loadPartners() {
+  try {
+    const r = await fsFetch(`${NEWSLETTER_COLLECTION}/partnercodes`);
+    if (!r.ok) return;
+    const codes = (await r.json()).fields?.codes?.mapValue;
+    if (!codes) return;
+    for (const k of Object.keys(PARTNER_CODES)) delete PARTNER_CODES[k];
+    for (const [code, v] of Object.entries(codes.fields || {})) {
+      const f = v.mapValue.fields;
+      const prozent = Number(f.prozent.integerValue ?? f.prozent.doubleValue);
+      PARTNER_CODES[code] = { partner: f.name.stringValue, prozent };
+      allowPercent(prozent);
+    }
+  } catch (e) {
+    console.warn("Partner-Codes nicht geladen:", e.message);
+  }
+}
+
+// Rabattpreise eines Partners für die Preisprüfung der KI-Antworten erlauben.
+function allowPercent(p) {
+  const r5 = (x) => Math.round(x * 20) / 20;
+  for (const e of Object.values(PRICES)) {
+    const vals = ["displayBudget", "displayPremium", "akku", "ladebuchse", "backcover", "kameraVorne", "kameraHinten"]
+      .map((k) => e[k]).filter((v) => typeof v === "number");
+    const walk = (start, count, sum) => {
+      if (count >= 1) {
+        const neu = r5(sum * (100 - p) / 100);
+        ALLOWED_CHF.add(neu);
+        ALLOWED_CHF.add(Math.round((sum - neu) * 100) / 100);
+      }
+      if (count >= 4) return;
+      for (let i = start; i < vals.length; i++) walk(i + 1, count + 1, sum + vals[i]);
+    };
+    walk(0, 0, 0);
+  }
+}
+
 async function lookupCode(code) {
+  await loadPartners();
   // Partner-Code: braucht keine Datenbank-Abfrage, ist immer gültig und kann mehrfach genutzt werden.
   const pc = PARTNER_CODES[code];
   if (pc) {
@@ -2089,7 +2127,7 @@ function codeHints(history, codes, known) {
         ? `GÜLTIG (${c.prozent || DISCOUNT_PERCENT}% Rabatt auf diese Reparatur, ein Partner-Code, der mehrfach gilt)`
         : `GÜLTIG und noch nicht eingelöst (${DISCOUNT_PERCENT}% Rabatt auf diese eine Reparatur, gilt nur 1 Mal)`;
       out.push(`RABATTCODE: Der Kunde hat den Code ${c.code} genannt. Er ist ${validity}. ` +
-        "Bestätige das kurz freundlich (nur wenn du es nicht schon getan hast), rechne den Preis mit 10% Rabatt (Preis mal 0.9, auf 5 Rappen gerundet) in die Zusammenfassung ein und trag den Code im Feld rabattcode ein.");
+        `Bestätige das kurz freundlich (nur wenn du es nicht schon getan hast), rechne den Preis mit ${c.prozent || DISCOUNT_PERCENT}% Rabatt (auf 5 Rappen gerundet) in die Zusammenfassung ein und trag den Code im Feld rabattcode ein.`);
     } else if (c.reason === "eingelöst") {
       out.push(`RABATTCODE: Der Code ${c.code} wurde bereits eingelöst. Sag das freundlich, gib keinen Rabatt und rechne ohne Rabatt.`);
     } else if (c.reason === "fehler") {
