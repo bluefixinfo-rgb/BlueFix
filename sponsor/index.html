@@ -7,11 +7,11 @@ header{text-align:center;margin-bottom:22px}.logo{font-size:32px;font-weight:800
 small{display:block;color:#92a2bf;font-size:13px}b{display:block;overflow-wrap:anywhere;line-height:1.15}h2{font-size:18px;margin:0}
 .grid{display:grid;gap:12px}.grid .c{margin:0}
 .hero{background:linear-gradient(145deg,#3a8bff,#1a47a0);border:0;padding:24px;box-shadow:0 18px 40px -18px #2f7bf0}.hero small{color:#dcebff}.hero b{font-size:clamp(36px,12vw,50px);letter-spacing:-.03em;margin:8px 0 2px}
-.row{display:grid;grid-template-columns:2fr 3fr;text-align:center;padding:18px 8px!important}.row div+div{border-left:1px solid #1f304d}.row b{font-size:28px}
+.row{display:grid;grid-template-columns:2fr 3fr;text-align:center;padding:18px 8px!important}.row div+div{border-left:1px solid #1f304d}.row b{font-size:clamp(19px,6.2vw,28px)}
 .top{display:flex;justify-content:space-between}.top b{font-size:22px;color:#92a2bf}.top div+div{text-align:right}.top div:first-child b{color:#ffc861}.top div+div b{color:#4ee0a0}
 .bar{height:10px;border-radius:9px;background:#ffc861;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:#4ee0a0;transition:width .8s}
 .ticket{text-align:center;border:2px dashed #3a6fc4}.ticket b{font-size:30px;letter-spacing:.08em;color:#8cc2ff;margin:6px 0}
-.time{margin-top:22px;text-align:center}.boxes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.boxes div{background:#0d1728;border:1px solid #1f304d;border-radius:16px;padding:12px 0 8px}.boxes b{font-size:28px;color:#8cc2ff}
+.time{margin-top:28px;text-align:center}.valid{font-size:clamp(20px,6.2vw,25px);font-weight:800;color:#fff}.boxes small{font-size:14px;font-weight:700}.boxes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.boxes div{background:#0d1728;border:1px solid #1f304d;border-radius:16px;padding:12px 0 8px}.boxes b{font-size:32px;font-weight:800;color:#8cc2ff}
 input,button{width:100%;padding:14px;border-radius:14px;border:1px solid #1f304d;font:inherit;margin-top:10px}input{background:#111e33;color:#fff}button{background:#2f7bf0;border:0;color:#fff;font-weight:700;cursor:pointer}button:disabled{opacity:.5}:focus-visible{outline:2px solid #8cc2ff;outline-offset:2px}
 #stats{margin-bottom:12px;text-align:center}.grid,.time{text-align:left}.ticket,.time{text-align:center}#msg{margin:10px 0 0;color:#a9d0ff}</style></head>
 <body><main><header><div class="logo">Blue<span>Fix</span></div><p>Sponsorbereich</p></header><div id="stats" aria-live="polite"></div>
@@ -28,7 +28,7 @@ const store=t=>{try{t?localStorage.setItem(KEY,t):localStorage.removeItem(KEY)}c
 function showLogin(text){clearInterval(timer);token='';store('');history.replaceState(null,'',location.pathname);$('stats').textContent=text||'';$('done').hidden=true;$('login').hidden=false}
 const expired=()=>showLogin('Dein Link ist abgelaufen oder ungültig. Fordere unten einen neuen an.');
 const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls||'';if(text!==undefined)e.textContent=text;return e};
-function countdown(box){clearInterval(timer);const boxes=el('div','boxes'),nums=['Tage','Std','Min','Sek'].map(n=>{const d=el('div'),v=el('b');d.append(v,el('small','',n));boxes.append(d);return v});box.append(el('small','','Dein Link ist noch gültig'),boxes);
+function countdown(box){clearInterval(timer);const boxes=el('div','boxes'),nums=['Tage','Std','Min','Sek'].map(n=>{const d=el('div'),v=el('b');d.append(v,el('small','',n));boxes.append(d);return v});box.append(el('h2','valid','Dein Link ist noch gültig'),boxes);
  const tick=()=>{const ms=expiry(token)-Date.now();if(ms<=0)return expired();const t=Math.floor(ms/1000);[Math.floor(t/86400),Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60].forEach((n,i)=>nums[i].textContent=String(n).padStart(2,'0'))};timer=setInterval(tick,1000);tick()}
 function up(e,to,fmt,anim){if(!anim||matchMedia('(prefers-reduced-motion:reduce)').matches){e.textContent=fmt(to);return}let start;const step=t=>{start??=t;const p=Math.min((t-start)/900,1);e.textContent=fmt(p<1?to*(1-(1-p)**3):to);if(p<1)requestAnimationFrame(step)};e.textContent=fmt(0);requestAnimationFrame(step)}
 async function load(){
