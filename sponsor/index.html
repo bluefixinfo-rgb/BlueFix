@@ -11,7 +11,7 @@ h2{font-size:18px;margin:0}input,button{width:100%;padding:14px;border-radius:12
 <div class="c" id="done" hidden style="text-align:center"><div style="font-size:44px">✅</div><h2>Link wurde gesendet</h2><p>Der Link zu deiner Sponsor-Statistik ist unterwegs, sofern diese Adresse als Sponsor eingetragen ist.</p><small>Schau auch im Spam-Ordner nach.</small></div><div class="c" id="login" hidden><h2>Link anfordern</h2><small>Du bekommst deinen persönlichen Link per Mail.</small><input id="mail" type="email" placeholder="Deine E-Mail" autocomplete="email"><button id="go">Link per Mail senden</button><p id="msg"></p></div></main>
 <script>
 const $=id=>document.getElementById(id);
-const api=b=>fetch('https://bluefix-admin-panel.vercel.app/api/sponsor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+const api=b=>fetch('https://bluefix-admin-panel.vercel.app/api/sponsor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),signal:AbortSignal.timeout(20000)});
 $('go').onclick=async()=>{$('go').disabled=true;$('msg').textContent='Wird gesendet …';
  try{const r=await api({email:$('mail').value});if(r.ok){$('login').hidden=true;$('done').hidden=false;$('msg').textContent=''}else $('msg').textContent='Das hat nicht geklappt. Bitte prüfe die Adresse.'}catch(e){$('msg').textContent='Keine Verbindung.'}
  $('go').disabled=false};
@@ -26,7 +26,7 @@ async function load(){
  if(!token)return showLogin();
  if(expiry(token)<=Date.now())return expired();
  $('login').hidden=true;$('done').hidden=true;if(!$('stats').querySelector('.grid'))$('stats').textContent='Statistik wird geladen …';
- try{const r=await api({token});if(r.status===401)return expired();if(!r.ok){retry();return}
+ try{const r=await api({token});if(r.status===401)return expired();if(!r.ok){retry('Fehler '+r.status);return}
  store(token);
  const d=(await r.json()).data,chf=n=>'CHF '+n.toFixed(2),el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls||'';if(text!==undefined)e.textContent=text;return e};
  const grid=el('div','grid'),card=(label,value,cls)=>{const c=el('div','c '+(cls||''));c.append(el('small','',label),el('b','',value));grid.append(c);return c};
@@ -37,7 +37,7 @@ async function load(){
  const neu=el('button','ghost','Aktualisieren');neu.onclick=load;
  const rest=el('p');rest.style.textAlign='center';
  $('stats').replaceChildren(grid,neu,rest);countdown(rest);
- }catch(e){retry()}}
-function retry(){const b=document.createElement('button');b.textContent='Nochmals versuchen';b.onclick=load;$('stats').replaceChildren('Die Statistik ist gerade nicht erreichbar.',b)}
+ }catch(e){retry(e.name==='TimeoutError'?'Zeitüberschreitung':'Keine Verbindung')}}
+function retry(grund){const b=document.createElement('button');b.textContent='Nochmals versuchen';b.onclick=load;$('stats').replaceChildren('Die Statistik ist gerade nicht erreichbar ('+grund+').',b)}
 addEventListener('hashchange',load);load();
 </script></body></html>
