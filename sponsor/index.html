@@ -19,6 +19,13 @@ input,button{width:100%;padding:14px;border-radius:14px;border:1px solid #1f304d
 .hero{position:relative;overflow:hidden}.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.13) 50%,transparent 65%);animation:sheen 7s ease-in-out 1.2s infinite;pointer-events:none}
 .ticket b{text-shadow:0 0 22px rgba(106,174,255,.4)}.boxes div,.c,button{transition:transform .2s,border-color .2s,box-shadow .2s,background .2s}
 @media(hover:hover){.c:not(.hero):hover{border-color:#2f4d7d}.boxes div:hover{border-color:#2f4d7d}}button:active{transform:scale(.97)}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(380px 380px at 20% 30%,rgba(47,123,240,.16),transparent 70%),radial-gradient(420px 420px at 85% 75%,rgba(106,174,255,.11),transparent 70%);animation:drift 16s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(6%,-5%) scale(1.12)}}
+@keyframes glow{0%,100%{box-shadow:0 18px 40px -18px #2f7bf0}50%{box-shadow:0 22px 56px -14px #4b94ff}}.hero{animation:glow 4.5s ease-in-out infinite}.in>.hero{animation:rise .55s cubic-bezier(.2,.8,.2,1) both,glow 4.5s 1s ease-in-out infinite}
+@keyframes edge{0%,100%{box-shadow:0 0 0 0 rgba(106,174,255,0)}50%{box-shadow:0 0 26px -4px rgba(106,174,255,.3)}}.ticket{animation:edge 4s ease-in-out infinite}.in>.ticket{animation:rise .55s .21s cubic-bezier(.2,.8,.2,1) both,edge 4s 1s ease-in-out infinite}
+@keyframes tk{from{transform:translateY(-6px);opacity:.3}to{transform:none;opacity:1}}.tk{animation:tk .3s ease-out}
+@keyframes pop{0%{transform:scale(.96)}55%{transform:scale(1.03)}100%{transform:none}}button.did{animation:pop .4s ease-out;background:#1f9d6a;border-color:#1f9d6a;color:#fff}
+.logo span{background:linear-gradient(100deg,#6aaeff 30%,#c4e0ff 50%,#6aaeff 70%) 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s ease-in-out 1s infinite}@keyframes shine{0%,55%{background-position:100% 0}100%{background-position:-100% 0}}
 @media(prefers-reduced-motion:reduce){*,::after{animation:none!important;transition:none!important}}</style></head>
 <body><main><header><div class="logo">Blue<span>Fix</span></div><p>Sponsorbereich</p></header><div id="stats" aria-live="polite"></div>
 <div class="c" id="done" hidden style="text-align:center"><div style="font-size:44px">✅</div><h2>Link wurde gesendet</h2><p>Der Link zu deiner Sponsor-Statistik ist unterwegs, sofern diese Adresse als Sponsor eingetragen ist.</p><small>Schau auch im Spam-Ordner nach.</small></div><div class="c" id="login" hidden><h2>Link anfordern</h2><small>Du bekommst deinen persönlichen Link per Mail.</small><input id="mail" type="email" placeholder="Deine E-Mail" autocomplete="email"><button id="go">Link per Mail senden</button><p id="msg"></p></div></main>
@@ -35,7 +42,9 @@ function showLogin(text){clearInterval(timer);token='';store('');history.replace
 const expired=()=>showLogin('Dein Link ist abgelaufen oder ungültig. Fordere unten einen neuen an.');
 const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls||'';if(text!==undefined)e.textContent=text;return e};
 function countdown(box){clearInterval(timer);const boxes=el('div','boxes'),nums=['Tage','Std','Min','Sek'].map(n=>{const d=el('div'),v=el('b');d.append(v,el('small','',n));boxes.append(d);return v});box.append(el('h2','valid','Dein Link ist noch gültig'),boxes);
- const tick=()=>{const ms=expiry(token)-Date.now();if(ms<=0)return expired();const t=Math.floor(ms/1000);[Math.floor(t/86400),Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60].forEach((n,i)=>nums[i].textContent=String(n).padStart(2,'0'))};timer=setInterval(tick,1000);tick()}
+ const tick=()=>{const ms=expiry(token)-Date.now();if(ms<=0)return expired();const t=Math.floor(ms/1000);[Math.floor(t/86400),Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60].forEach((n,i)=>{const v=String(n).padStart(2,'0');if(nums[i].textContent!==v){nums[i].textContent=v;nums[i].classList.remove('tk');void nums[i].offsetWidth;nums[i].classList.add('tk')}})};timer=setInterval(tick,1000);tick()}
+async function copyTo(btn,text,orig){let ok=true;try{await navigator.clipboard.writeText(text)}catch(e){ok=false}
+ btn.textContent=ok?'✓ Kopiert':'Bitte von Hand kopieren';btn.classList.remove('did');void btn.offsetWidth;btn.classList.add('did');clearTimeout(btn._t);btn._t=setTimeout(()=>{btn.textContent=orig;btn.classList.remove('did')},3000)}
 function up(e,to,fmt,anim){if(!anim||matchMedia('(prefers-reduced-motion:reduce)').matches){e.textContent=fmt(to);return}let start;const step=t=>{start??=t;const p=Math.min((t-start)/900,1);e.textContent=fmt(p<1?to*(1-(1-p)**3):to);if(p<1)requestAnimationFrame(step)};e.textContent=fmt(0);requestAnimationFrame(step)}
 async function load(){
  if(location.hash.startsWith('#t='))token=location.hash.slice(3);else if(!token){try{token=localStorage.getItem(KEY)||''}catch(e){}}
@@ -51,9 +60,9 @@ async function load(){
  const status=el('div','c'),top=el('div','top'),bar=el('div','bar'),fill=el('i');num(top,'Offen',d.offen,int);num(top,'Fertig',d.fertig,int);
  const offen=Number(d.offen)||0,fertig=Number(d.fertig)||0,sum=offen+fertig;const w=(sum?fertig/sum*100:0)+'%';if(first){fill.style.width='0';requestAnimationFrame(()=>requestAnimationFrame(()=>fill.style.width=w))}else fill.style.width=w;if(!sum)bar.style.background='#1f304d';bar.append(fill);status.append(top,bar);
  const code=el('div','c ticket'),copy=el('button','','Code kopieren');code.append(el('small','','Dein Code für '+d.prozent+'% Rabatt'),el('b','',d.code),copy);
- copy.onclick=async()=>{try{await navigator.clipboard.writeText(d.code);copy.textContent='✓ Kopiert'}catch(e){copy.textContent='Bitte von Hand kopieren'}};
+ copy.onclick=()=>copyTo(copy,d.code,'Code kopieren');
  const LINK='https://blue-fix.ch/formular',share=el('div','c share'),lcopy=el('button','ghost','Link kopieren');share.append(el('small','','Link zum Teilen'),el('p','','Hier tragen Leute deinen Code ein:'),el('b','',LINK.replace('https://','')),lcopy);
- lcopy.onclick=async()=>{try{await navigator.clipboard.writeText(LINK);lcopy.textContent='✓ Kopiert'}catch(e){lcopy.textContent='Bitte von Hand kopieren'}};
+ lcopy.onclick=()=>copyTo(lcopy,LINK,'Link kopieren');
  grid.append(hero,row,status,code,share);
  const rest=el('div','time'+(first?' in':''));
  $('stats').replaceChildren(grid,rest);countdown(rest);
