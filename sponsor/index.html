@@ -28,14 +28,10 @@ button{box-shadow:0 10px 26px -12px rgba(37,99,214,.8)}
 .boxes div{background:#050a16;border-color:#223656;box-shadow:inset 0 0 18px rgba(37,99,214,.12),0 0 18px -8px rgba(37,99,214,.5)}
 .boxes b{color:#8fbff5;letter-spacing:.04em;text-shadow:0 0 6px #5b9bf0,0 0 20px rgba(58,126,232,.75),0 0 38px rgba(58,126,232,.4)}
 .valid{text-shadow:0 0 24px rgba(91,155,240,.35)}.hero b{text-shadow:0 0 28px rgba(255,255,255,.28)}
-.c{border:2px solid #4a86df;box-shadow:0 0 22px -5px rgba(58,126,232,.6),inset 0 0 16px rgba(37,99,214,.1)}
-.hero{border:2px solid #8fbff5}.ticket{border-style:dashed}
 @media(hover:hover){.c:not(.hero):hover{border-color:#74aef5}}
-@keyframes pulse{50%{opacity:1}}.ticket{position:relative}.ticket::after{content:"";position:absolute;inset:-2px;border-radius:inherit;box-shadow:0 0 28px -2px rgba(91,155,240,.55);opacity:0;animation:pulse 4s ease-in-out infinite;pointer-events:none}
-.boxes div{position:relative;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;border:0;background:#050a16;border-radius:16px;box-shadow:0 0 22px -5px rgba(58,126,232,.6),inset 0 0 18px rgba(37,99,214,.14)}
-.boxes div>b,.boxes div>small{position:relative}.boxes small{margin-top:2px}
-.ring{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:3;stroke-linecap:round;overflow:visible}.trk{stroke:#16253f}.arc{stroke:#74aef5;stroke-dasharray:100;stroke-dashoffset:0;animation-name:drain;animation-timing-function:linear;animation-fill-mode:both}
-@keyframes drain{to{stroke-dashoffset:100}}
+@keyframes inUp{from{transform:translateY(100%);opacity:0}}@keyframes outUp{to{transform:translateY(-100%);opacity:0}}
+.boxes div{box-shadow:none;border:1px solid #1a2a45;background:#050a16;border-radius:16px;padding:12px 0 8px}
+.roll{position:relative;height:1.2em;overflow:hidden;font-size:32px;line-height:1.2}.roll span{display:block;position:absolute;inset:0;text-align:center}.roll .i{animation:inUp .4s cubic-bezier(.2,.8,.2,1)}.roll .o{animation:outUp .4s cubic-bezier(.2,.8,.2,1) forwards}
 @media(prefers-reduced-motion:reduce){*,::after{animation:none!important;transition:none!important}}</style></head>
 <body><main><header><div class="logo">Blue<span>Fix</span></div><p>Sponsorbereich</p></header><div id="stats" aria-live="polite"></div>
 <div class="c" id="done" hidden style="text-align:center"><div style="font-size:44px">✅</div><h2>Link wurde gesendet</h2><p>Der Link zu deiner Sponsor-Statistik ist unterwegs, sofern diese Adresse als Sponsor eingetragen ist.</p><small>Schau auch im Spam-Ordner nach.</small></div><div class="c" id="login" hidden><h2>Link anfordern</h2><small>Du bekommst deinen persönlichen Link per Mail.</small><input id="mail" type="email" placeholder="Deine E-Mail" autocomplete="email"><button id="go">Link per Mail senden</button><p id="msg"></p></div></main>
@@ -51,15 +47,10 @@ const store=t=>{try{t?localStorage.setItem(KEY,t):localStorage.removeItem(KEY)}c
 function showLogin(text){clearInterval(timer);token='';store('');history.replaceState(null,'',location.pathname);$('stats').textContent=text||'';$('done').hidden=true;$('login').hidden=false}
 const expired=()=>showLogin('Dein Link ist abgelaufen oder ungültig. Fordere unten einen neuen an.');
 const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls||'';if(text!==undefined)e.textContent=text;return e};
-function countdown(box){clearInterval(timer);const boxes=el('div','boxes'),D=86400000,P='M50 2H84A14 14 0 0 1 98 16V84A14 14 0 0 1 84 98H16A14 14 0 0 1 2 84V16A14 14 0 0 1 16 2Z',
- units=[['Tage',30*D,0],['Std',D,1],['Min',3600000,1],['Sek',60000,1]],nums=[],arcs=[];
- units.forEach(([n,cyc,loop])=>{const d=el('div'),v=el('b'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('class','ring');svg.setAttribute('aria-hidden','true');
-  svg.innerHTML='<path class="trk" d="'+P+'"/><path class="arc" pathLength="100" d="'+P+'"/>';const arc=svg.lastChild;arc.style.animationDuration=cyc/1000+'s';arc.style.animationIterationCount=loop?'infinite':'1';arcs.push([arc,cyc]);
-  d.append(svg,v,el('small','',n));boxes.append(d);nums.push(v)});
- const sync=()=>{const ms=Math.max(expiry(token)-Date.now(),0);arcs.forEach(([arc,cyc],i)=>{const el_=i===0?cyc-Math.min(ms,cyc):cyc-ms%cyc;arc.style.animationDelay=-el_/1000+'s'})};sync();
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&box.isConnected)sync()});
+function roll(b,v){const c=b.lastElementChild;if(c&&c.textContent===v)return;const n=el('span','i',v);if(!c){n.className='';b.append(n);return}c.className='o';b.append(n);setTimeout(()=>{[...b.children].slice(0,-1).forEach(x=>x.remove())},450)}
+function countdown(box){clearInterval(timer);const boxes=el('div','boxes'),nums=['Tage','Std','Min','Sek'].map(n=>{const d=el('div'),v=el('b','roll');d.append(v,el('small','',n));boxes.append(d);return v});
  box.append(el('h2','valid','Dein Link ist noch gültig'),boxes);
- const tick=()=>{const ms=expiry(token)-Date.now();if(ms<=0)return expired();const t=Math.floor(ms/1000);[Math.floor(t/86400),Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60].forEach((n,i)=>{const v=String(n).padStart(2,'0');if(nums[i].textContent!==v){nums[i].textContent=v;nums[i].classList.remove('tk');void nums[i].offsetWidth;nums[i].classList.add('tk')}})};timer=setInterval(tick,1000);tick()}
+ const tick=()=>{const ms=expiry(token)-Date.now();if(ms<=0)return expired();const t=Math.floor(ms/1000);[Math.floor(t/86400),Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60].forEach((n,i)=>roll(nums[i],String(n).padStart(2,'0')))};timer=setInterval(tick,1000);tick()}
 async function copyTo(btn,text,orig){let ok=true;try{await navigator.clipboard.writeText(text)}catch(e){ok=false}
  btn.textContent=ok?'✓ Kopiert':'Bitte von Hand kopieren';btn.classList.remove('did');void btn.offsetWidth;btn.classList.add('did');clearTimeout(btn._t);btn._t=setTimeout(()=>{btn.textContent=orig;btn.classList.remove('did')},3000)}
 function up(e,to,fmt,anim){if(!anim||matchMedia('(prefers-reduced-motion:reduce)').matches){e.textContent=fmt(to);return}let start;const step=t=>{start??=t;const p=Math.min((t-start)/900,1);e.textContent=fmt(p<1?to*(1-(1-p)**3):to);if(p<1)requestAnimationFrame(step)};e.textContent=fmt(0);requestAnimationFrame(step)}
