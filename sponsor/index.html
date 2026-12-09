@@ -29,9 +29,9 @@ button{box-shadow:0 10px 26px -12px rgba(37,99,214,.8)}
 .boxes b{color:#8fbff5;letter-spacing:.04em;text-shadow:0 0 6px #5b9bf0,0 0 20px rgba(58,126,232,.75),0 0 38px rgba(58,126,232,.4)}
 .valid{text-shadow:0 0 24px rgba(91,155,240,.35)}.hero b{text-shadow:0 0 28px rgba(255,255,255,.28)}
 @media(hover:hover){.c:not(.hero):hover{border-color:#74aef5}}
-@keyframes inUp{from{transform:translateY(100%);opacity:0}}@keyframes outUp{to{transform:translateY(-100%);opacity:0}}
+@keyframes inUp{from{transform:translateY(70%);opacity:0}}@keyframes outUp{to{transform:translateY(-70%);opacity:0}}
 .boxes div{box-shadow:none;border:1px solid #1a2a45;background:#050a16;border-radius:16px;padding:12px 0 8px}
-.roll{position:relative;height:1.2em;overflow:hidden;font-size:32px;line-height:1.2}.roll span{display:block;position:absolute;inset:0;text-align:center}.roll .i{animation:inUp .4s cubic-bezier(.2,.8,.2,1)}.roll .o{animation:outUp .4s cubic-bezier(.2,.8,.2,1) forwards}
+.roll{position:relative;height:1.2em;overflow:hidden;font-size:32px;line-height:1.2}.roll span{display:block;position:absolute;inset:0;text-align:center}.roll .i{animation:inUp .9s cubic-bezier(.4,0,.2,1)}.roll .o{animation:outUp .9s cubic-bezier(.4,0,.2,1) forwards}
 @media(prefers-reduced-motion:reduce){*,::after{animation:none!important;transition:none!important}}</style></head>
 <body><main><header><div class="logo">Blue<span>Fix</span></div><p>Sponsorbereich</p></header><div id="stats" aria-live="polite"></div>
 <div class="c" id="done" hidden style="text-align:center"><div style="font-size:44px">✅</div><h2>Link wurde gesendet</h2><p>Der Link zu deiner Sponsor-Statistik ist unterwegs, sofern diese Adresse als Sponsor eingetragen ist.</p><small>Schau auch im Spam-Ordner nach.</small></div><div class="c" id="login" hidden><h2>Link anfordern</h2><small>Du bekommst deinen persönlichen Link per Mail.</small><input id="mail" type="email" placeholder="Deine E-Mail" autocomplete="email"><button id="go">Link per Mail senden</button><p id="msg"></p></div></main>
@@ -47,7 +47,7 @@ const store=t=>{try{t?localStorage.setItem(KEY,t):localStorage.removeItem(KEY)}c
 function showLogin(text){clearInterval(timer);token='';store('');history.replaceState(null,'',location.pathname);$('stats').textContent=text||'';$('done').hidden=true;$('login').hidden=false}
 const expired=()=>showLogin('Dein Link ist abgelaufen oder ungültig. Fordere unten einen neuen an.');
 const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls||'';if(text!==undefined)e.textContent=text;return e};
-function roll(b,v){const c=b.lastElementChild;if(c&&c.textContent===v)return;const n=el('span','i',v);if(!c){n.className='';b.append(n);return}c.className='o';b.append(n);setTimeout(()=>{[...b.children].slice(0,-1).forEach(x=>x.remove())},450)}
+function roll(b,v){const c=b.lastElementChild;if(c&&c.textContent===v)return;const n=el('span','i',v);if(!c){n.className='';b.append(n);return}c.className='o';b.append(n);setTimeout(()=>{[...b.children].slice(0,-1).forEach(x=>x.remove())},950)}
 function countdown(box){clearInterval(timer);const boxes=el('div','boxes'),nums=['Tage','Std','Min','Sek'].map(n=>{const d=el('div'),v=el('b','roll');d.append(v,el('small','',n));boxes.append(d);return v});
  box.append(el('h2','valid','Dein Link ist noch gültig'),boxes);
  const tick=()=>{const ms=expiry(token)-Date.now();if(ms<=0)return expired();const t=Math.floor(ms/1000);[Math.floor(t/86400),Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60].forEach((n,i)=>roll(nums[i],String(n).padStart(2,'0')))};timer=setInterval(tick,1000);tick()}
