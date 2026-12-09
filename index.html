@@ -1,0 +1,82 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>BlueFix – Sponsorbereich</title>
+<style>:root{color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:radial-gradient(700px 460px at 50% -8%,#10285a,#060b14 72%) #060b14;color:#f2f6fd;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:480px;margin:auto;padding:calc(26px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+header{text-align:center;margin-bottom:22px}.logo{font-size:32px;font-weight:800;letter-spacing:-.02em}.logo span{color:#5b9bf0}header p{margin:0;color:#92a2bf}
+.c{background:#0a1424;border:1px solid #1a2a45;border-radius:22px;padding:20px;margin-bottom:12px}
+small{display:block;color:#92a2bf;font-size:13px}b{display:block;overflow-wrap:anywhere;line-height:1.15}h2{font-size:18px;margin:0}
+.grid{display:grid;gap:12px}.grid .c{margin:0}
+.hero{background:linear-gradient(145deg,#2a6fe0,#12357d);border:0;padding:24px;box-shadow:0 18px 40px -18px #2563d6}.hero small{color:#cfe0fa}.hero b{font-size:clamp(36px,12vw,50px);letter-spacing:-.03em;margin:8px 0 2px}
+.row{display:grid;grid-template-columns:2fr 3fr;text-align:center;padding:18px 8px!important}.row div+div{border-left:1px solid #1a2a45}.row b{font-size:clamp(19px,6.2vw,28px)}
+.top{display:flex;justify-content:space-between}.top b{font-size:22px;color:#92a2bf}.top div+div{text-align:right}.top div:first-child b{color:#ffc861}.top div+div b{color:#4ee0a0}
+.bar{height:10px;border-radius:9px;background:#ffc861;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:#4ee0a0;transition:width .8s}
+.ticket{text-align:center;border:2px dashed #2f5ba8}.ticket b{font-size:30px;letter-spacing:.08em;color:#74aef5;margin:6px 0}
+.share{text-align:center}.share p{margin:4px 0 8px;color:#c4d3ea}.share b{font-size:clamp(20px,6vw,24px);color:#74aef5}.ghost{background:#0d192c;border:1px solid #2a4572;color:#e8f1ff}.time{margin-top:28px;text-align:center}.valid{font-size:clamp(20px,6.2vw,25px);font-weight:800;color:#fff}.boxes small{font-size:14px;font-weight:700}.boxes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.boxes div{background:#0a1424;border:1px solid #1a2a45;border-radius:16px;padding:12px 0 8px}.boxes b{font-size:32px;font-weight:800;color:#74aef5}
+input,button{width:100%;padding:14px;border-radius:14px;border:1px solid #1a2a45;font:inherit;margin-top:10px}input{background:#0d192c;color:#fff}button{background:#2563d6;border:0;color:#fff;font-weight:700;cursor:pointer}button:disabled{opacity:.5}:focus-visible{outline:2px solid #74aef5;outline-offset:2px}
+#stats{margin-bottom:12px;text-align:center}.grid,.time{text-align:left}.ticket,.time{text-align:center}#msg{margin:10px 0 0;color:#a9d0ff}@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes sheen{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.in>.c{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}.in>.c:nth-child(2){animation-delay:.07s}.in>.c:nth-child(3){animation-delay:.14s}.in>.c:nth-child(4){animation-delay:.21s}.in>.c:nth-child(5){animation-delay:.28s}.time.in{animation:rise .55s .36s cubic-bezier(.2,.8,.2,1) both}
+.hero{position:relative;overflow:hidden}.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.13) 50%,transparent 65%);animation:sheen 7s ease-in-out 1.2s infinite;pointer-events:none}
+.ticket b{text-shadow:0 0 22px rgba(91,155,240,.4)}.boxes div,.c,button{transition:transform .2s,border-color .2s,box-shadow .2s,background .2s}
+@media(hover:hover){.c:not(.hero):hover{border-color:#2f4d7d}.boxes div:hover{border-color:#2f4d7d}}button:active{transform:scale(.97)}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(380px 380px at 20% 30%,rgba(37,99,214,.16),transparent 70%),radial-gradient(420px 420px at 85% 75%,rgba(91,155,240,.11),transparent 70%);animation:drift 16s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(6%,-5%) scale(1.12)}}
+@keyframes glow{0%,100%{box-shadow:0 18px 40px -18px #2563d6}50%{box-shadow:0 22px 56px -14px #3a7ee8}}.hero{animation:glow 4.5s ease-in-out infinite}.in>.hero{animation:rise .55s cubic-bezier(.2,.8,.2,1) both,glow 4.5s 1s ease-in-out infinite}
+@keyframes edge{0%,100%{box-shadow:0 0 0 0 rgba(91,155,240,0)}50%{box-shadow:0 0 26px -4px rgba(91,155,240,.3)}}.ticket{animation:edge 4s ease-in-out infinite}.in>.ticket{animation:rise .55s .21s cubic-bezier(.2,.8,.2,1) both,edge 4s 1s ease-in-out infinite}
+@keyframes tk{from{transform:translateY(-6px);opacity:.3}to{transform:none;opacity:1}}.tk{animation:tk .3s ease-out}
+@keyframes pop{0%{transform:scale(.96)}55%{transform:scale(1.03)}100%{transform:none}}button.did{animation:pop .4s ease-out;background:#3a7ee8;box-shadow:0 0 26px -2px rgba(58,126,232,.7)}
+.logo span{background:linear-gradient(100deg,#5b9bf0 30%,#c4e0ff 50%,#5b9bf0 70%) 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s ease-in-out 1s infinite}@keyframes shine{0%,55%{background-position:100% 0}100%{background-position:-100% 0}}
+button{box-shadow:0 10px 26px -12px rgba(37,99,214,.8)}
+.boxes div{background:#050a16;border-color:#223656;box-shadow:inset 0 0 18px rgba(37,99,214,.12),0 0 18px -8px rgba(37,99,214,.5)}
+.boxes b{color:#8fbff5;letter-spacing:.04em;text-shadow:0 0 6px #5b9bf0,0 0 20px rgba(58,126,232,.75),0 0 38px rgba(58,126,232,.4)}
+.boxes div.sec{position:relative;border:0;background:conic-gradient(#74aef5 var(--p,100%),#1a2a46 0);box-shadow:0 0 22px -4px rgba(58,126,232,.65)}
+.boxes div.sec::before{content:"";position:absolute;inset:2px;border-radius:14px;background:#050a16}.boxes div.sec>*{position:relative}
+.boxes div.sec b{color:#fff;text-shadow:0 0 8px #74aef5,0 0 24px #3a7ee8,0 0 44px rgba(58,126,232,.6)}
+.valid{text-shadow:0 0 24px rgba(91,155,240,.35)}.hero b{text-shadow:0 0 28px rgba(255,255,255,.28)}
+.c,.boxes div:not(.sec){border:2px solid #4a86df;box-shadow:0 0 22px -5px rgba(58,126,232,.6),inset 0 0 16px rgba(37,99,214,.1)}
+.hero{border:2px solid #8fbff5}.ticket{border-style:dashed}
+@media(hover:hover){.c:not(.hero):hover,.boxes div:not(.sec):hover{border-color:#74aef5}}
+@media(prefers-reduced-motion:reduce){*,::after{animation:none!important;transition:none!important}}</style></head>
+<body><main><header><div class="logo">Blue<span>Fix</span></div><p>Sponsorbereich</p></header><div id="stats" aria-live="polite"></div>
+<div class="c" id="done" hidden style="text-align:center"><div style="font-size:44px">✅</div><h2>Link wurde gesendet</h2><p>Der Link zu deiner Sponsor-Statistik ist unterwegs, sofern diese Adresse als Sponsor eingetragen ist.</p><small>Schau auch im Spam-Ordner nach.</small></div><div class="c" id="login" hidden><h2>Link anfordern</h2><small>Du bekommst deinen persönlichen Link per Mail.</small><input id="mail" type="email" placeholder="Deine E-Mail" autocomplete="email"><button id="go">Link per Mail senden</button><p id="msg"></p></div></main>
+<script>
+const $=id=>document.getElementById(id);
+const api=b=>fetch('https://bluefix-admin-panel.vercel.app/api/sponsor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),signal:AbortSignal.timeout(20000)});
+$('go').onclick=async()=>{$('go').disabled=true;$('msg').textContent='Wird gesendet …';
+ try{const r=await api({email:$('mail').value});if(r.ok){$('login').hidden=true;$('done').hidden=false;$('msg').textContent=''}else $('msg').textContent='Das hat nicht geklappt. Bitte prüfe die Adresse.'}catch(e){$('msg').textContent='Keine Verbindung.'}
+ $('go').disabled=false};
+const KEY='bf_sponsor_token';let token='',timer;
+const expiry=t=>Number(t.split('.')[1])||0;
+const store=t=>{try{t?localStorage.setItem(KEY,t):localStorage.removeItem(KEY)}catch(e){}};
+function showLogin(text){clearInterval(timer);token='';store('');history.replaceState(null,'',location.pathname);$('stats').textContent=text||'';$('done').hidden=true;$('login').hidden=false}
+const expired=()=>showLogin('Dein Link ist abgelaufen oder ungültig. Fordere unten einen neuen an.');
+const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls||'';if(text!==undefined)e.textContent=text;return e};
+function countdown(box){clearInterval(timer);const boxes=el('div','boxes'),nums=['Tage','Std','Min','Sek'].map(n=>{const d=el('div'),v=el('b');d.append(v,el('small','',n));boxes.append(d);return v});boxes.lastChild.classList.add('sec');box.append(el('h2','valid','Dein Link ist noch gültig'),boxes);
+ const tick=()=>{const ms=expiry(token)-Date.now();if(ms<=0)return expired();const t=Math.floor(ms/1000);[Math.floor(t/86400),Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60].forEach((n,i)=>{const v=String(n).padStart(2,'0');if(nums[i].textContent!==v){nums[i].textContent=v;nums[i].classList.remove('tk');void nums[i].offsetWidth;nums[i].classList.add('tk')}})};timer=setInterval(tick,1000);tick();const ring=boxes.lastChild,loop=()=>{if(!ring.isConnected)return;ring.style.setProperty('--p',Math.max(expiry(token)-Date.now(),0)%60000/60000*100+'%');requestAnimationFrame(loop)};loop()}
+async function copyTo(btn,text,orig){let ok=true;try{await navigator.clipboard.writeText(text)}catch(e){ok=false}
+ btn.textContent=ok?'✓ Kopiert':'Bitte von Hand kopieren';btn.classList.remove('did');void btn.offsetWidth;btn.classList.add('did');clearTimeout(btn._t);btn._t=setTimeout(()=>{btn.textContent=orig;btn.classList.remove('did')},3000)}
+function up(e,to,fmt,anim){if(!anim||matchMedia('(prefers-reduced-motion:reduce)').matches){e.textContent=fmt(to);return}let start;const step=t=>{start??=t;const p=Math.min((t-start)/900,1);e.textContent=fmt(p<1?to*(1-(1-p)**3):to);if(p<1)requestAnimationFrame(step)};e.textContent=fmt(0);requestAnimationFrame(step)}
+async function load(){
+ if(location.hash.startsWith('#t='))token=location.hash.slice(3);else if(!token){try{token=localStorage.getItem(KEY)||''}catch(e){}}
+ if(!token)return showLogin();
+ if(expiry(token)<=Date.now())return expired();
+ $('login').hidden=true;$('done').hidden=true;if(!$('stats').querySelector('.grid'))$('stats').textContent='Statistik wird geladen …';
+ try{const r=await api({token});if(r.status===401)return expired();if(!r.ok){retry('Fehler '+r.status);return}
+ store(token);
+ const d=(await r.json()).data,first=!$('stats').querySelector('.grid'),chf=n=>'CHF '+n.toFixed(2),int=n=>String(Math.round(n));
+ const grid=el('div','grid'+(first?' in':'')),num=(parent,label,value,fmt)=>{const w=el('div'),v=el('b');up(v,Number(value)||0,fmt,first);w.append(el('small','',label),v);parent.append(w);return w};
+ const hero=el('div','c hero');num(hero,'Hallo '+d.name+', deine Provision',d.provision,chf);hero.append(el('small','','inkl. offene Aufträge'));
+ const row=el('div','c row');num(row,'Reparaturen',d.anzahl,int);num(row,'Umsatz',d.umsatz,chf);
+ const status=el('div','c'),top=el('div','top'),bar=el('div','bar'),fill=el('i');num(top,'Offen',d.offen,int);num(top,'Fertig',d.fertig,int);
+ const offen=Number(d.offen)||0,fertig=Number(d.fertig)||0,sum=offen+fertig;const w=(sum?fertig/sum*100:0)+'%';if(first){fill.style.width='0';requestAnimationFrame(()=>requestAnimationFrame(()=>fill.style.width=w))}else fill.style.width=w;if(!sum)bar.style.background='#1a2a45';bar.append(fill);status.append(top,bar);
+ const code=el('div','c ticket'),copy=el('button','','Code kopieren');code.append(el('small','','Dein Code für '+d.prozent+'% Rabatt'),el('b','',d.code),copy);
+ copy.onclick=()=>copyTo(copy,d.code,'Code kopieren');
+ const LINK='https://blue-fix.ch/formular',share=el('div','c share'),lcopy=el('button','','Link kopieren');share.append(el('small','','Link zum Teilen'),el('p','','Hier tragen Leute deinen Code ein:'),el('b','',LINK.replace('https://','')),lcopy);
+ lcopy.onclick=()=>copyTo(lcopy,LINK,'Link kopieren');
+ grid.append(hero,row,status,code,share);
+ const rest=el('div','time'+(first?' in':''));
+ $('stats').replaceChildren(grid,rest);countdown(rest);
+ }catch(e){retry(e.name==='TimeoutError'?'Zeitüberschreitung':'Keine Verbindung')}}
+function retry(grund){if($('stats').querySelector('.grid'))return;const b=document.createElement('button');b.textContent='Nochmals versuchen';b.onclick=load;$('stats').replaceChildren('Die Statistik ist gerade nicht erreichbar ('+grund+').',b)}
+addEventListener('hashchange',load);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)load()});load();
+</script></body></html>
