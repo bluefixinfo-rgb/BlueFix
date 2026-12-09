@@ -186,28 +186,42 @@ $('go').addEventListener('click', async () => {
     const id = 'nl_' + (await sha256Hex((mail || '-') + '|' + (tel || '-'))).slice(0, 32);
     const ref = db.collection(COL).doc(id);
     const withTimeout = p => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 12000))]);
+    const DUP = { mail: 'Diese E-Mail-Adresse ist schon eingetragen.', tel: 'Diese Handynummer ist schon eingetragen.' };
+    const dup = what => { const e = new Error('dup'); e.dup = what; return e; };
 
-    // Schon eingetragen? Dann bekommt die Person denselben Code (Rabatt gilt nur 1 Mal)
-    let code = null;
-    try { const snap = await withTimeout(ref.get()); if (snap.exists && snap.data().code) code = snap.data().code; } catch (e) { /* ohne Leserecht einfach weiter */ }
-    const isNew = !code;
-    if (isNew) {
-      code = makeCode();
-      for (let i = 0; i < 8; i++) {                      // jeder Code darf nur einmal vergeben sein
-        let taken = false;
-        try { const q = await withTimeout(db.collection(COL).where('code', '==', code).limit(1).get()); taken = !q.empty; } catch (e) { break; }
-        if (!taken) break;
-        code = makeCode();
-      }
-      await withTimeout(ref.set({ typ: 'newsletter', email: mail, tel: tel, at: Date.now(), code: code, codeUsed: false }, { merge: true }));
+    // E-Mail und Handynummer dürfen insgesamt nur einmal verwendet werden (auch von früheren Anmeldungen)
+    for (const [what, field, val] of [['mail', 'email', mail], ['tel', 'tel', tel]]) {
+      if (!val) continue;
+      let q = null;
+      try { q = await withTimeout(db.collection(COL).where(field, '==', val).limit(5).get()); } catch (e) { /* ohne Leserecht: Sperre unten greift trotzdem */ }
+      if (q && q.docs.some(d => d.data().typ === 'newsletter')) throw dup(what);
     }
+
+    let code = makeCode();
+    for (let i = 0; i < 8; i++) {                      // jeder Code darf nur einmal vergeben sein
+      let taken = false;
+      try { const q = await withTimeout(db.collection(COL).where('code', '==', code).limit(1).get()); taken = !q.empty; } catch (e) { break; }
+      if (!taken) break;
+      code = makeCode();
+    }
+
+    // Sperr-Einträge pro E-Mail und pro Nummer, gemeinsam mit der Anmeldung in einem Schritt gespeichert
+    const keys = [];
+    if (mail) keys.push({ what: 'mail', ref: db.collection(COL).doc('nlk_' + (await sha256Hex('m|' + mail)).slice(0, 32)) });
+    if (tel) keys.push({ what: 'tel', ref: db.collection(COL).doc('nlk_' + (await sha256Hex('t|' + tel)).slice(0, 32)) });
+    await withTimeout(db.runTransaction(async tx => {
+      const snaps = await Promise.all(keys.map(k => tx.get(k.ref)));
+      const hit = snaps.findIndex(x => x.exists);
+      if (hit >= 0) throw dup(keys[hit].what);
+      keys.forEach(k => tx.set(k.ref, { typ: 'newsletter_key', at: Date.now() }));
+      tx.set(ref, { typ: 'newsletter', email: mail, tel: tel, at: Date.now(), code: code, codeUsed: false });
+    }));
+    $('doneText').textContent = 'Du bist eingetragen. Das ist dein persönlicher Rabattcode:';
     $('codeVal').textContent = code;
-    if (!isNew) $('doneText').textContent = 'Du warst schon eingetragen – das ist dein Rabattcode:';
-    else $('doneText').textContent = 'Du bist eingetragen. Das ist dein persönlicher Rabattcode:';
     $('intro').hidden = true; $('formBox').hidden = true; $('doneBox').hidden = false;
   } catch (e) {
     console.warn(e);
-    showErr('Das hat leider nicht geklappt. Bitte versuche es gleich noch einmal.');
+    showErr(e && e.dup ? (e.dup === 'mail' ? 'Diese E-Mail-Adresse ist schon eingetragen.' : 'Diese Handynummer ist schon eingetragen.') : 'Das hat leider nicht geklappt. Bitte versuche es gleich noch einmal.');
     btn.disabled = false; btn.textContent = 'Eintragen';
   }
 });
