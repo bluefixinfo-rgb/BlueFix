@@ -13,7 +13,13 @@ small{display:block;color:#92a2bf;font-size:13px}b{display:block;overflow-wrap:a
 .ticket{text-align:center;border:2px dashed #3a6fc4}.ticket b{font-size:30px;letter-spacing:.08em;color:#8cc2ff;margin:6px 0}
 .share{text-align:center}.share p{margin:4px 0 8px;color:#c4d3ea}.share b{font-size:clamp(20px,6vw,24px);color:#8cc2ff}.ghost{background:#111e33;border:1px solid #2a4572;color:#e8f1ff}.time{margin-top:28px;text-align:center}.valid{font-size:clamp(20px,6.2vw,25px);font-weight:800;color:#fff}.boxes small{font-size:14px;font-weight:700}.boxes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.boxes div{background:#0d1728;border:1px solid #1f304d;border-radius:16px;padding:12px 0 8px}.boxes b{font-size:32px;font-weight:800;color:#8cc2ff}
 input,button{width:100%;padding:14px;border-radius:14px;border:1px solid #1f304d;font:inherit;margin-top:10px}input{background:#111e33;color:#fff}button{background:#2f7bf0;border:0;color:#fff;font-weight:700;cursor:pointer}button:disabled{opacity:.5}:focus-visible{outline:2px solid #8cc2ff;outline-offset:2px}
-#stats{margin-bottom:12px;text-align:center}.grid,.time{text-align:left}.ticket,.time{text-align:center}#msg{margin:10px 0 0;color:#a9d0ff}</style></head>
+#stats{margin-bottom:12px;text-align:center}.grid,.time{text-align:left}.ticket,.time{text-align:center}#msg{margin:10px 0 0;color:#a9d0ff}@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes sheen{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.in>.c{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}.in>.c:nth-child(2){animation-delay:.07s}.in>.c:nth-child(3){animation-delay:.14s}.in>.c:nth-child(4){animation-delay:.21s}.in>.c:nth-child(5){animation-delay:.28s}.time.in{animation:rise .55s .36s cubic-bezier(.2,.8,.2,1) both}
+.hero{position:relative;overflow:hidden}.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.13) 50%,transparent 65%);animation:sheen 7s ease-in-out 1.2s infinite;pointer-events:none}
+.ticket b{text-shadow:0 0 22px rgba(106,174,255,.4)}.boxes div,.c,button{transition:transform .2s,border-color .2s,box-shadow .2s,background .2s}
+@media(hover:hover){.c:not(.hero):hover{border-color:#2f4d7d}.boxes div:hover{border-color:#2f4d7d}}button:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){*,::after{animation:none!important;transition:none!important}}</style></head>
 <body><main><header><div class="logo">Blue<span>Fix</span></div><p>Sponsorbereich</p></header><div id="stats" aria-live="polite"></div>
 <div class="c" id="done" hidden style="text-align:center"><div style="font-size:44px">✅</div><h2>Link wurde gesendet</h2><p>Der Link zu deiner Sponsor-Statistik ist unterwegs, sofern diese Adresse als Sponsor eingetragen ist.</p><small>Schau auch im Spam-Ordner nach.</small></div><div class="c" id="login" hidden><h2>Link anfordern</h2><small>Du bekommst deinen persönlichen Link per Mail.</small><input id="mail" type="email" placeholder="Deine E-Mail" autocomplete="email"><button id="go">Link per Mail senden</button><p id="msg"></p></div></main>
 <script>
@@ -39,17 +45,17 @@ async function load(){
  try{const r=await api({token});if(r.status===401)return expired();if(!r.ok){retry('Fehler '+r.status);return}
  store(token);
  const d=(await r.json()).data,first=!$('stats').querySelector('.grid'),chf=n=>'CHF '+n.toFixed(2),int=n=>String(Math.round(n));
- const grid=el('div','grid'),num=(parent,label,value,fmt)=>{const w=el('div'),v=el('b');up(v,Number(value)||0,fmt,first);w.append(el('small','',label),v);parent.append(w);return w};
+ const grid=el('div','grid'+(first?' in':'')),num=(parent,label,value,fmt)=>{const w=el('div'),v=el('b');up(v,Number(value)||0,fmt,first);w.append(el('small','',label),v);parent.append(w);return w};
  const hero=el('div','c hero');num(hero,'Hallo '+d.name+', deine Provision',d.provision,chf);hero.append(el('small','','inkl. offene Aufträge'));
  const row=el('div','c row');num(row,'Reparaturen',d.anzahl,int);num(row,'Umsatz',d.umsatz,chf);
  const status=el('div','c'),top=el('div','top'),bar=el('div','bar'),fill=el('i');num(top,'Offen',d.offen,int);num(top,'Fertig',d.fertig,int);
- const offen=Number(d.offen)||0,fertig=Number(d.fertig)||0,sum=offen+fertig;fill.style.width=(sum?fertig/sum*100:0)+'%';if(!sum)bar.style.background='#1f304d';bar.append(fill);status.append(top,bar);
+ const offen=Number(d.offen)||0,fertig=Number(d.fertig)||0,sum=offen+fertig;const w=(sum?fertig/sum*100:0)+'%';if(first){fill.style.width='0';requestAnimationFrame(()=>requestAnimationFrame(()=>fill.style.width=w))}else fill.style.width=w;if(!sum)bar.style.background='#1f304d';bar.append(fill);status.append(top,bar);
  const code=el('div','c ticket'),copy=el('button','','Code kopieren');code.append(el('small','','Dein Code für '+d.prozent+'% Rabatt'),el('b','',d.code),copy);
  copy.onclick=async()=>{try{await navigator.clipboard.writeText(d.code);copy.textContent='✓ Kopiert'}catch(e){copy.textContent='Bitte von Hand kopieren'}};
  const LINK='https://blue-fix.ch/formular',share=el('div','c share'),lcopy=el('button','ghost','Link kopieren');share.append(el('small','','Link zum Teilen'),el('p','','Hier tragen Leute deinen Code ein:'),el('b','',LINK.replace('https://','')),lcopy);
  lcopy.onclick=async()=>{try{await navigator.clipboard.writeText(LINK);lcopy.textContent='✓ Kopiert'}catch(e){lcopy.textContent='Bitte von Hand kopieren'}};
  grid.append(hero,row,status,code,share);
- const rest=el('div','time');
+ const rest=el('div','time'+(first?' in':''));
  $('stats').replaceChildren(grid,rest);countdown(rest);
  }catch(e){retry(e.name==='TimeoutError'?'Zeitüberschreitung':'Keine Verbindung')}}
 function retry(grund){if($('stats').querySelector('.grid'))return;const b=document.createElement('button');b.textContent='Nochmals versuchen';b.onclick=load;$('stats').replaceChildren('Die Statistik ist gerade nicht erreichbar ('+grund+').',b)}
