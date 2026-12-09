@@ -67,6 +67,11 @@ h1{margin:0 0 6px; font-family:'Space Grotesk',sans-serif; font-size:25px; font-
   animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;
 }
 .done .tick svg{width:30px; height:30px;}
+.done.used .tick{background:rgba(255,93,93,0.16); border-color:#ff5d5d; color:#ff5d5d;}
+.done.used .code{color:var(--muted); text-decoration:line-through; text-decoration-thickness:3px; text-decoration-color:#ff5d5d;}
+.done.used .codebox{background:rgba(255,93,93,0.08); border-color:rgba(255,93,93,0.6);}
+.done.used .note{color:#ff8a8a; font-weight:600;}
+.done.used .actions, .done.used .hint{display:none;}
 
 .perk{display:flex; align-items:center; gap:10px; margin:16px 0 0; padding:11px 14px; border-radius:12px; background:rgba(74,156,255,0.12); border:1px solid rgba(74,156,255,0.35); font-size:13.5px; color:var(--white);}
 .perk b{color:var(--blue-light); font-weight:600;}
@@ -187,14 +192,15 @@ $('go').addEventListener('click', async () => {
     const ref = db.collection(COL).doc(id);
     const withTimeout = p => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 12000))]);
     const DUP = { mail: 'Diese E-Mail-Adresse ist schon eingetragen.', tel: 'Diese Handynummer ist schon eingetragen.' };
-    const dup = what => { const e = new Error('dup'); e.dup = what; return e; };
+    const dup = (what, d) => { const e = new Error('dup'); e.dup = what; e.data = d; return e; };
 
     // E-Mail und Handynummer dürfen insgesamt nur einmal verwendet werden (auch von früheren Anmeldungen)
     for (const [what, field, val] of [['mail', 'email', mail], ['tel', 'tel', tel]]) {
       if (!val) continue;
       let q = null;
       try { q = await withTimeout(db.collection(COL).where(field, '==', val).limit(5).get()); } catch (e) { /* ohne Leserecht: Sperre unten greift trotzdem */ }
-      if (q && q.docs.some(d => d.data().typ === 'newsletter')) throw dup(what);
+      const old = q && q.docs.find(d => d.data().typ === 'newsletter');
+      if (old) throw dup(what, old.data());
     }
 
     let code = makeCode();
@@ -221,6 +227,18 @@ $('go').addEventListener('click', async () => {
     $('intro').hidden = true; $('formBox').hidden = true; $('doneBox').hidden = false;
   } catch (e) {
     console.warn(e);
+    if (e && e.data && e.data.codeUsed && e.data.code) {            // Code wurde im Admin-Panel als eingelöst markiert
+      const box = $('doneBox');
+      box.classList.add('used');
+      box.querySelector('.tick').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+      box.querySelector('h1').textContent = 'Schon eingelöst';
+      $('doneText').textContent = 'Dein Rabattcode wurde schon bei einer Reparatur eingelöst.';
+      box.querySelector('.codebox small').textContent = 'Dein Rabattcode · eingelöst';
+      box.querySelector('.note').textContent = 'Nicht mehr gültig';
+      $('codeVal').textContent = e.data.code;
+      $('intro').hidden = true; $('formBox').hidden = true; box.hidden = false;
+      return;
+    }
     showErr(e && e.dup ? (e.dup === 'mail' ? 'Diese E-Mail-Adresse ist schon eingetragen.' : 'Diese Handynummer ist schon eingetragen.') : 'Das hat leider nicht geklappt. Bitte versuche es gleich noch einmal.');
     btn.disabled = false; btn.textContent = 'Eintragen';
   }
