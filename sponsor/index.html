@@ -11,7 +11,7 @@ small{display:block;color:#92a2bf;font-size:13px}b{display:block;overflow-wrap:a
 .top{display:flex;justify-content:space-between}.top b{font-size:22px;color:#92a2bf}.top div+div{text-align:right}.top div:first-child b{color:#ffc861}.top div+div b{color:#4ee0a0}
 .bar{height:10px;border-radius:9px;background:#ffc861;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:#4ee0a0;transition:width .8s}
 .ticket{text-align:center;border:2px dashed #3a6fc4}.ticket b{font-size:30px;letter-spacing:.08em;color:#8cc2ff;margin:6px 0}
-.time{margin-top:28px;text-align:center}.valid{font-size:clamp(20px,6.2vw,25px);font-weight:800;color:#fff}.boxes small{font-size:14px;font-weight:700}.boxes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.boxes div{background:#0d1728;border:1px solid #1f304d;border-radius:16px;padding:12px 0 8px}.boxes b{font-size:32px;font-weight:800;color:#8cc2ff}
+.share{text-align:center}.share p{margin:4px 0 8px;color:#c4d3ea}.share b{font-size:clamp(20px,6vw,24px);color:#8cc2ff}.ghost{background:#111e33;border:1px solid #2a4572;color:#e8f1ff}.time{margin-top:28px;text-align:center}.valid{font-size:clamp(20px,6.2vw,25px);font-weight:800;color:#fff}.boxes small{font-size:14px;font-weight:700}.boxes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.boxes div{background:#0d1728;border:1px solid #1f304d;border-radius:16px;padding:12px 0 8px}.boxes b{font-size:32px;font-weight:800;color:#8cc2ff}
 input,button{width:100%;padding:14px;border-radius:14px;border:1px solid #1f304d;font:inherit;margin-top:10px}input{background:#111e33;color:#fff}button{background:#2f7bf0;border:0;color:#fff;font-weight:700;cursor:pointer}button:disabled{opacity:.5}:focus-visible{outline:2px solid #8cc2ff;outline-offset:2px}
 #stats{margin-bottom:12px;text-align:center}.grid,.time{text-align:left}.ticket,.time{text-align:center}#msg{margin:10px 0 0;color:#a9d0ff}</style></head>
 <body><main><header><div class="logo">Blue<span>Fix</span></div><p>Sponsorbereich</p></header><div id="stats" aria-live="polite"></div>
@@ -46,7 +46,9 @@ async function load(){
  const offen=Number(d.offen)||0,fertig=Number(d.fertig)||0,sum=offen+fertig;fill.style.width=(sum?fertig/sum*100:0)+'%';if(!sum)bar.style.background='#1f304d';bar.append(fill);status.append(top,bar);
  const code=el('div','c ticket'),copy=el('button','','Code kopieren');code.append(el('small','','Dein Code für '+d.prozent+'% Rabatt'),el('b','',d.code),copy);
  copy.onclick=async()=>{try{await navigator.clipboard.writeText(d.code);copy.textContent='✓ Kopiert'}catch(e){copy.textContent='Bitte von Hand kopieren'}};
- grid.append(hero,row,status,code);
+ const LINK='https://blue-fix.ch/formular',share=el('div','c share'),lcopy=el('button','ghost','Link kopieren');share.append(el('small','','Link zum Teilen'),el('p','','Hier tragen Leute deinen Code ein:'),el('b','',LINK.replace('https://','')),lcopy);
+ lcopy.onclick=async()=>{try{await navigator.clipboard.writeText(LINK);lcopy.textContent='✓ Kopiert'}catch(e){lcopy.textContent='Bitte von Hand kopieren'}};
+ grid.append(hero,row,status,code,share);
  const rest=el('div','time');
  $('stats').replaceChildren(grid,rest);countdown(rest);
  }catch(e){retry(e.name==='TimeoutError'?'Zeitüberschreitung':'Keine Verbindung')}}
