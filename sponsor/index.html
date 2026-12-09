@@ -21,21 +21,21 @@ input,button{width:100%;padding:14px;border-radius:14px;border:1px solid #1a2a45
 @media(hover:hover){.c:not(.hero):hover{border-color:#2f4d7d}.boxes div:hover{border-color:#2f4d7d}}button:active{transform:scale(.97)}
 body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(380px 380px at 20% 30%,rgba(37,99,214,.16),transparent 70%),radial-gradient(420px 420px at 85% 75%,rgba(91,155,240,.11),transparent 70%);animation:drift 16s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translate(6%,-5%) scale(1.12)}}
-@keyframes glow{0%,100%{box-shadow:0 18px 40px -18px #2563d6}50%{box-shadow:0 22px 56px -14px #3a7ee8}}.hero{animation:glow 4.5s ease-in-out infinite}.in>.hero{animation:rise .55s cubic-bezier(.2,.8,.2,1) both,glow 4.5s 1s ease-in-out infinite}
-@keyframes edge{0%,100%{box-shadow:0 0 0 0 rgba(91,155,240,0)}50%{box-shadow:0 0 26px -4px rgba(91,155,240,.3)}}.ticket{animation:edge 4s ease-in-out infinite}.in>.ticket{animation:rise .55s .21s cubic-bezier(.2,.8,.2,1) both,edge 4s 1s ease-in-out infinite}
 @keyframes tk{from{transform:translateY(-6px);opacity:.3}to{transform:none;opacity:1}}.tk{animation:tk .3s ease-out}
 @keyframes pop{0%{transform:scale(.96)}55%{transform:scale(1.03)}100%{transform:none}}button.did{animation:pop .4s ease-out;background:#3a7ee8;box-shadow:0 0 26px -2px rgba(58,126,232,.7)}
 .logo span{background:linear-gradient(100deg,#5b9bf0 30%,#c4e0ff 50%,#5b9bf0 70%) 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s ease-in-out 1s infinite}@keyframes shine{0%,55%{background-position:100% 0}100%{background-position:-100% 0}}
 button{box-shadow:0 10px 26px -12px rgba(37,99,214,.8)}
 .boxes div{background:#050a16;border-color:#223656;box-shadow:inset 0 0 18px rgba(37,99,214,.12),0 0 18px -8px rgba(37,99,214,.5)}
 .boxes b{color:#8fbff5;letter-spacing:.04em;text-shadow:0 0 6px #5b9bf0,0 0 20px rgba(58,126,232,.75),0 0 38px rgba(58,126,232,.4)}
-.boxes div.sec{position:relative;border:0;background:conic-gradient(#74aef5 var(--p,100%),#1a2a46 0);box-shadow:0 0 22px -4px rgba(58,126,232,.65)}
-.boxes div.sec::before{content:"";position:absolute;inset:2px;border-radius:14px;background:#050a16}.boxes div.sec>*{position:relative}
-.boxes div.sec b{color:#fff;text-shadow:0 0 8px #74aef5,0 0 24px #3a7ee8,0 0 44px rgba(58,126,232,.6)}
 .valid{text-shadow:0 0 24px rgba(91,155,240,.35)}.hero b{text-shadow:0 0 28px rgba(255,255,255,.28)}
-.c,.boxes div:not(.sec){border:2px solid #4a86df;box-shadow:0 0 22px -5px rgba(58,126,232,.6),inset 0 0 16px rgba(37,99,214,.1)}
+.c{border:2px solid #4a86df;box-shadow:0 0 22px -5px rgba(58,126,232,.6),inset 0 0 16px rgba(37,99,214,.1)}
 .hero{border:2px solid #8fbff5}.ticket{border-style:dashed}
-@media(hover:hover){.c:not(.hero):hover,.boxes div:not(.sec):hover{border-color:#74aef5}}
+@media(hover:hover){.c:not(.hero):hover{border-color:#74aef5}}
+@keyframes pulse{50%{opacity:1}}.ticket{position:relative}.ticket::after{content:"";position:absolute;inset:-2px;border-radius:inherit;box-shadow:0 0 28px -2px rgba(91,155,240,.55);opacity:0;animation:pulse 4s ease-in-out infinite;pointer-events:none}
+.boxes div{position:relative;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;border:0;background:#050a16;border-radius:16px;box-shadow:0 0 22px -5px rgba(58,126,232,.6),inset 0 0 18px rgba(37,99,214,.14)}
+.boxes div>b,.boxes div>small{position:relative}.boxes small{margin-top:2px}
+.ring{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:3;stroke-linecap:round;overflow:visible}.trk{stroke:#16253f}.arc{stroke:#74aef5;stroke-dasharray:100;stroke-dashoffset:0;animation-name:drain;animation-timing-function:linear;animation-fill-mode:both}
+@keyframes drain{to{stroke-dashoffset:100}}
 @media(prefers-reduced-motion:reduce){*,::after{animation:none!important;transition:none!important}}</style></head>
 <body><main><header><div class="logo">Blue<span>Fix</span></div><p>Sponsorbereich</p></header><div id="stats" aria-live="polite"></div>
 <div class="c" id="done" hidden style="text-align:center"><div style="font-size:44px">✅</div><h2>Link wurde gesendet</h2><p>Der Link zu deiner Sponsor-Statistik ist unterwegs, sofern diese Adresse als Sponsor eingetragen ist.</p><small>Schau auch im Spam-Ordner nach.</small></div><div class="c" id="login" hidden><h2>Link anfordern</h2><small>Du bekommst deinen persönlichen Link per Mail.</small><input id="mail" type="email" placeholder="Deine E-Mail" autocomplete="email"><button id="go">Link per Mail senden</button><p id="msg"></p></div></main>
@@ -51,8 +51,15 @@ const store=t=>{try{t?localStorage.setItem(KEY,t):localStorage.removeItem(KEY)}c
 function showLogin(text){clearInterval(timer);token='';store('');history.replaceState(null,'',location.pathname);$('stats').textContent=text||'';$('done').hidden=true;$('login').hidden=false}
 const expired=()=>showLogin('Dein Link ist abgelaufen oder ungültig. Fordere unten einen neuen an.');
 const el=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls||'';if(text!==undefined)e.textContent=text;return e};
-function countdown(box){clearInterval(timer);const boxes=el('div','boxes'),nums=['Tage','Std','Min','Sek'].map(n=>{const d=el('div'),v=el('b');d.append(v,el('small','',n));boxes.append(d);return v});boxes.lastChild.classList.add('sec');box.append(el('h2','valid','Dein Link ist noch gültig'),boxes);
- const tick=()=>{const ms=expiry(token)-Date.now();if(ms<=0)return expired();const t=Math.floor(ms/1000);[Math.floor(t/86400),Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60].forEach((n,i)=>{const v=String(n).padStart(2,'0');if(nums[i].textContent!==v){nums[i].textContent=v;nums[i].classList.remove('tk');void nums[i].offsetWidth;nums[i].classList.add('tk')}})};timer=setInterval(tick,1000);tick();const ring=boxes.lastChild,loop=()=>{if(!ring.isConnected)return;ring.style.setProperty('--p',Math.max(expiry(token)-Date.now(),0)%60000/60000*100+'%');requestAnimationFrame(loop)};loop()}
+function countdown(box){clearInterval(timer);const boxes=el('div','boxes'),D=86400000,P='M50 2H84A14 14 0 0 1 98 16V84A14 14 0 0 1 84 98H16A14 14 0 0 1 2 84V16A14 14 0 0 1 16 2Z',
+ units=[['Tage',30*D,0],['Std',D,1],['Min',3600000,1],['Sek',60000,1]],nums=[],arcs=[];
+ units.forEach(([n,cyc,loop])=>{const d=el('div'),v=el('b'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('class','ring');svg.setAttribute('aria-hidden','true');
+  svg.innerHTML='<path class="trk" d="'+P+'"/><path class="arc" pathLength="100" d="'+P+'"/>';const arc=svg.lastChild;arc.style.animationDuration=cyc/1000+'s';arc.style.animationIterationCount=loop?'infinite':'1';arcs.push([arc,cyc]);
+  d.append(svg,v,el('small','',n));boxes.append(d);nums.push(v)});
+ const sync=()=>{const ms=Math.max(expiry(token)-Date.now(),0);arcs.forEach(([arc,cyc],i)=>{const el_=i===0?cyc-Math.min(ms,cyc):cyc-ms%cyc;arc.style.animationDelay=-el_/1000+'s'})};sync();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&box.isConnected)sync()});
+ box.append(el('h2','valid','Dein Link ist noch gültig'),boxes);
+ const tick=()=>{const ms=expiry(token)-Date.now();if(ms<=0)return expired();const t=Math.floor(ms/1000);[Math.floor(t/86400),Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60].forEach((n,i)=>{const v=String(n).padStart(2,'0');if(nums[i].textContent!==v){nums[i].textContent=v;nums[i].classList.remove('tk');void nums[i].offsetWidth;nums[i].classList.add('tk')}})};timer=setInterval(tick,1000);tick()}
 async function copyTo(btn,text,orig){let ok=true;try{await navigator.clipboard.writeText(text)}catch(e){ok=false}
  btn.textContent=ok?'✓ Kopiert':'Bitte von Hand kopieren';btn.classList.remove('did');void btn.offsetWidth;btn.classList.add('did');clearTimeout(btn._t);btn._t=setTimeout(()=>{btn.textContent=orig;btn.classList.remove('did')},3000)}
 function up(e,to,fmt,anim){if(!anim||matchMedia('(prefers-reduced-motion:reduce)').matches){e.textContent=fmt(to);return}let start;const step=t=>{start??=t;const p=Math.min((t-start)/900,1);e.textContent=fmt(p<1?to*(1-(1-p)**3):to);if(p<1)requestAnimationFrame(step)};e.textContent=fmt(0);requestAnimationFrame(step)}
